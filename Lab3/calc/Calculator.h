@@ -4,6 +4,7 @@
 #include <map>
 #include <string>
 #include <optional>
+#include "FunctionsTypes.h"
 
 class Calculator
 {
@@ -19,14 +20,6 @@ public:
 	void PrintFns() const;
 
 private:
-	struct FunctionDefinition
-	{
-		std::string operand1;
-		std::string operand2;
-		char operation;
-		bool isBinary = false;
-	};
-
 	void ValidateIdentifier(const std::string& name) const;
 	double TryParseNumber(const std::string& str) const;
 	bool IsIdentifierExists(const std::string& nameIdent) const;

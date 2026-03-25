@@ -103,7 +103,7 @@ void Calculator::Fn(const std::string& name, const std::string& operand1,
 	fn.operand1 = operand1;
 	fn.operand2 = operand2;
 	fn.operation = operation;
-	fn.isBinary = (operation != '=');
+	fn.isBinary = (operation != Ops::EQUAL);
 	m_functions[name] = fn;
 }
 
@@ -215,13 +215,13 @@ double Calculator::CalculateResult(double val1, char operation, double val2) con
 
 	switch (operation)
 	{
-	case '+':
+	case Ops::ADD:
 		return val1 + val2;
-	case '-':
+	case Ops::SUB:
 		return val1 - val2;
-	case '*':
+	case Ops::MUL:
 		return val1 * val2;
-	case '/':
+	case Ops::DIV:
 		return (val2 != 0) ? (val1 / val2) : NAN;
 	default:
 		return val1;
