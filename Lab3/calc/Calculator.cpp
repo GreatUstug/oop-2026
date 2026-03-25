@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include <iostream>
+#include <iomanip>
 
 Calculator::Calculator() = default;
 
@@ -57,6 +58,7 @@ void Calculator::Var(const std::string& name)
 	}
 	ValidateIdentifier(name);
 	m_variables[name] = NAN;
+	ClearCache();
 }
 
 void Calculator::Let(const std::string& name, const std::string& value)
@@ -82,6 +84,7 @@ void Calculator::Let(const std::string& name, const std::string& value)
 			throw std::runtime_error("Invalid value: not a number and not an existing identifier");
 		}
 	}
+	ClearCache();
 }
 
 void Calculator::Print(const std::string& name) const 
@@ -115,6 +118,7 @@ void Calculator::PrintFns() const
 
 void Calculator::PrintValue(const std::string& name, const double value) const 
 {
+	std::cout << std::fixed << std::setprecision(2);
 	std::cout << name << ':' << value << std::endl;
 }
 
@@ -144,13 +148,19 @@ bool Calculator::IsFunctionExists(const std::string& nameFunc) const
 
 double Calculator::EvaluateFunction(const std::string& name) const
 {
-	auto it = m_functions.find(name);
-	if (it == m_functions.end())
+	auto cacheIt = m_cache.find(name);
+	if (cacheIt != m_cache.end())
+	{
+		return cacheIt->second.value();
+	}
+
+	auto funcIt = m_functions.find(name);
+	if (funcIt == m_functions.end())
 	{
 		throw std::runtime_error("Function does not exist");
 	}
 
-	const FunctionDefinition& fn = it->second;
+	const FunctionDefinition& fn = funcIt->second;
 
 	double val1 = NAN;
 	auto varIt1 = m_variables.find(fn.operand1);
@@ -161,6 +171,7 @@ double Calculator::EvaluateFunction(const std::string& name) const
 
 	if (!fn.isBinary)
 	{
+		m_cache[name] = val1;
 		return val1;
 	}
 
@@ -195,5 +206,11 @@ double Calculator::EvaluateFunction(const std::string& name) const
 		}
 		break;
 	}
+	m_cache[name] = result;
 	return result;
+}
+
+void Calculator::ClearCache()
+{
+	m_cache.clear();
 }

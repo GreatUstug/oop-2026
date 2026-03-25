@@ -2,6 +2,7 @@
 #include <cmath>
 #include <map>
 #include <string>
+#include <optional>
 
 class Calculator
 {
@@ -33,4 +34,6 @@ private:
 	bool IsFunctionExists(const std::string& nameFunc) const;
 	double EvaluateFunction(const std::string& name) const;
 	void PrintValue(const std::string& name, const double value) const;
+	mutable std::map<std::string, std::optional<double>> m_cache;
+	void ClearCache();
 };

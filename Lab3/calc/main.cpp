@@ -4,6 +4,6 @@
 int main()
 {
 	Calculator calculator;
-	/*CalculatorCommandsHandler(calculator);*/
+	CalculatorCommandsHandler(calculator);
 	return 0;
 }
