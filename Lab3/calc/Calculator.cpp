@@ -44,14 +44,14 @@ double Calculator::TryParseNumber(const std::string& str) const
 	}
 }
 
-bool Calculator::IsIdentifierExactlyExists(const std::string& nameIdent) const
+bool Calculator::IsIdentifierExists(const std::string& nameIdent) const
 {
 	return m_variables.count(nameIdent) > 0;
 }
 
 void Calculator::Var(const std::string& name)
 {
-	if (IsIdentifierExactlyExists(name))
+	if (IsIdentifierExists(name))
 	{
 		throw std::invalid_argument("Error. Identifier exactly exists");
 	}
@@ -62,7 +62,7 @@ void Calculator::Var(const std::string& name)
 void Calculator::Let(const std::string& name, const std::string& value)
 {
 	ValidateIdentifier(name);
-	if (!IsIdentifierExactlyExists(name))
+	if (!IsIdentifierExists(name))
 	{
 		m_variables[name] = NAN;
 	}
@@ -73,7 +73,7 @@ void Calculator::Let(const std::string& name, const std::string& value)
 	}
 	catch (const std::invalid_argument&)
 	{
-		if (IsIdentifierExactlyExists(value))
+		if (IsIdentifierExists(value))
 		{
 			m_variables[name] = m_variables[value];
 		}
@@ -99,19 +99,101 @@ void Calculator::PrintVars() const
 {
 	for (const auto& variable : m_variables)
 	{
-		std::cout << variable.first << ':' << variable.second << std::endl;
+		PrintValue(variable.first, variable.second);
 	}
 }
 
 void Calculator::PrintFns() const 
 {
-	for (const auto& function : m_functions)
-	{
-		std::cout << function.first << ':' << function.second << std::endl;
+	for (const auto& fn : m_functions)
+	{		
+		double value = EvaluateFunction(fn.first);
+		PrintValue(fn.first, value);
+		std::cout << std::endl;
 	}
 }
 
-bool Calculator::IsFunctionExactlyExists(const std::string& nameFunc) const
+void Calculator::PrintValue(const std::string& name, const double value) const 
+{
+	std::cout << name << ':' << value << std::endl;
+}
+
+void Calculator::Fn(const std::string& name, const std::string& operand1,
+	const std::string& operand2, char operation)
+{
+	ValidateIdentifier(name);
+
+	if (IsIdentifierExists(name) || IsFunctionExists(name))
+	{
+		throw std::invalid_argument("Error. Identifier exactly exists");
+	}
+
+	FunctionDefinition fn;
+	fn.operand1 = operand1;
+	fn.operand2 = operand2;
+	fn.operation = operation;
+	fn.isBinary = (operation != '=');
+
+	m_functions[name] = fn;
+}
+
+bool Calculator::IsFunctionExists(const std::string& nameFunc) const
 {
 	return m_functions.count(nameFunc) > 0;
+}
+
+double Calculator::EvaluateFunction(const std::string& name) const
+{
+	auto it = m_functions.find(name);
+	if (it == m_functions.end())
+	{
+		throw std::runtime_error("Function does not exist");
+	}
+
+	const FunctionDefinition& fn = it->second;
+
+	double val1 = NAN;
+	auto varIt1 = m_variables.find(fn.operand1);
+	if (varIt1 != m_variables.end())
+	{
+		val1 = varIt1->second;
+	}
+
+	if (!fn.isBinary)
+	{
+		return val1;
+	}
+
+	double val2 = NAN;
+	auto varIt2 = m_variables.find(fn.operand2);
+	if (varIt2 != m_variables.end())
+	{
+		val2 = varIt2->second;
+	}
+
+	if (std::isnan(val1) || std::isnan(val2))
+	{
+		return NAN;
+	}
+
+	double result = NAN;
+	switch (fn.operation)
+	{
+	case '+':
+		result = val1 + val2;
+		break;
+	case '-':
+		result = val1 - val2;
+		break;
+	case '*':
+		result = val1 * val2;
+		break;
+	case '/':
+		if (val2 != 0)
+		{
+			result = val1 / val2;
+		}
+		break;
+	}
+	return result;
 }
