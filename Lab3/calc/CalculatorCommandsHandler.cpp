@@ -67,7 +67,7 @@ bool IsOperationChar(char c)
 	return c == '+' || c == '-' || c == '*' || c == '/' || c == '=';
 }
 
-void ParseFunctionExpression(const std::string& expr, std::string& operand1, std::string& operand2, char& operation)
+void ParseFunctionExpression(const std::string& expr,  std::string& operand1, std::string& operand2, char& operation)
 {
 	for (size_t i = 0; i < expr.length(); ++i)
 	{

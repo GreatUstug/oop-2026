@@ -1,10 +1,11 @@
-#include "Calculator.h"
 #include <cctype>
 #include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <stack>
 #include <stdexcept>
 #include <string>
-#include <iostream>
-#include <iomanip>
+#include "./Calculator.h"
 
 Calculator::Calculator() = default;
 
@@ -14,12 +15,10 @@ void Calculator::ValidateIdentifier(const std::string& name) const
 	{
 		throw std::runtime_error("The name of identifier is empty");
 	}
-
 	if (std::isdigit(name[0]))
 	{
 		throw std::runtime_error("The first symbol of identifier start must be a letter");
 	}
-
 	for (char c : name)
 	{
 		if (!std::isalnum(c) && c != '_')
@@ -50,9 +49,14 @@ bool Calculator::IsIdentifierExists(const std::string& nameIdent) const
 	return m_variables.count(nameIdent) > 0;
 }
 
+bool Calculator::IsFunctionExists(const std::string& nameFunc) const
+{
+	return m_functions.count(nameFunc) > 0;
+}
+
 void Calculator::Var(const std::string& name)
 {
-	if (IsIdentifierExists(name))
+	if (IsIdentifierExists(name) || IsFunctionExists(name))
 	{
 		throw std::invalid_argument("Error. Identifier exactly exists");
 	}
@@ -87,12 +91,35 @@ void Calculator::Let(const std::string& name, const std::string& value)
 	ClearCache();
 }
 
-void Calculator::Print(const std::string& name) const 
+void Calculator::Fn(const std::string& name, const std::string& operand1,
+	const std::string& operand2, char operation)
+{
+	ValidateIdentifier(name);
+	if (IsIdentifierExists(name) || IsFunctionExists(name))
+	{
+		throw std::invalid_argument("Error. Identifier exactly exists");
+	}
+	FunctionDefinition fn;
+	fn.operand1 = operand1;
+	fn.operand2 = operand2;
+	fn.operation = operation;
+	fn.isBinary = (operation != '=');
+	m_functions[name] = fn;
+}
+
+void Calculator::Print(const std::string& name) const
 {
 	auto itVariable = m_variables.find(name);
 	if (itVariable != m_variables.end())
 	{
-		std::cout << name << ':' << itVariable->second << std::endl;
+		PrintValue(name, itVariable->second);
+		return;
+	}
+	auto itFunction = m_functions.find(name);
+	if (itFunction != m_functions.end())
+	{
+		double value = EvaluateFunction(name);
+		PrintValue(name, value);
 		return;
 	}
 	throw std::runtime_error("Name does not exist");
@@ -106,111 +133,97 @@ void Calculator::PrintVars() const
 	}
 }
 
-void Calculator::PrintFns() const 
+void Calculator::PrintFns() const
 {
 	for (const auto& fn : m_functions)
-	{		
+	{
 		double value = EvaluateFunction(fn.first);
 		PrintValue(fn.first, value);
-		std::cout << std::endl;
 	}
 }
 
-void Calculator::PrintValue(const std::string& name, const double value) const 
+void Calculator::PrintValue(const std::string& name, const double value) const
 {
 	std::cout << std::fixed << std::setprecision(2);
 	std::cout << name << ':' << value << std::endl;
 }
 
-void Calculator::Fn(const std::string& name, const std::string& operand1,
-	const std::string& operand2, char operation)
-{
-	ValidateIdentifier(name);
-
-	if (IsIdentifierExists(name) || IsFunctionExists(name))
-	{
-		throw std::invalid_argument("Error. Identifier exactly exists");
-	}
-
-	FunctionDefinition fn;
-	fn.operand1 = operand1;
-	fn.operand2 = operand2;
-	fn.operation = operation;
-	fn.isBinary = (operation != '=');
-
-	m_functions[name] = fn;
-}
-
-bool Calculator::IsFunctionExists(const std::string& nameFunc) const
-{
-	return m_functions.count(nameFunc) > 0;
-}
-
-double Calculator::EvaluateFunction(const std::string& name) const
-{
-	auto cacheIt = m_cache.find(name);
-	if (cacheIt != m_cache.end())
-	{
-		return cacheIt->second.value();
-	}
-
-	auto funcIt = m_functions.find(name);
-	if (funcIt == m_functions.end())
-	{
-		throw std::runtime_error("Function does not exist");
-	}
-
-	const FunctionDefinition& fn = funcIt->second;
-
-	double val1 = NAN;
-	auto varIt1 = m_variables.find(fn.operand1);
-	if (varIt1 != m_variables.end())
-	{
-		val1 = varIt1->second;
-	}
-
-	if (!fn.isBinary)
-	{
-		m_cache[name] = val1;
-		return val1;
-	}
-
-	double val2 = NAN;
-	auto varIt2 = m_variables.find(fn.operand2);
-	if (varIt2 != m_variables.end())
-	{
-		val2 = varIt2->second;
-	}
-
-	if (std::isnan(val1) || std::isnan(val2))
-	{
-		return NAN;
-	}
-
-	double result = NAN;
-	switch (fn.operation)
-	{
-	case '+':
-		result = val1 + val2;
-		break;
-	case '-':
-		result = val1 - val2;
-		break;
-	case '*':
-		result = val1 * val2;
-		break;
-	case '/':
-		if (val2 != 0)
-		{
-			result = val1 / val2;
-		}
-		break;
-	}
-	m_cache[name] = result;
-	return result;
-}
-
 void Calculator::ClearCache()
 {
 	m_cache.clear();
+}
+
+std::optional<double> Calculator::TryGetCachedValue(const std::string& id) const
+{
+	if (auto it = m_variables.find(id); it != m_variables.end())
+		return it->second;
+	if (auto it = m_cache.find(id); it != m_cache.end() && it->second.has_value())
+		return it->second.value();
+	return std::nullopt;
+}
+
+double Calculator::EvaluateFunction(const std::string& targetName) const
+{
+	if (auto it = m_cache.find(targetName); it != m_cache.end() && it->second.has_value())
+		return it->second.value();
+
+	std::stack<std::string> stack;
+	stack.push(targetName);
+
+	while (!stack.empty())
+	{
+		const std::string& currId = stack.top();
+
+		if (auto val = TryGetCachedValue(currId); val.has_value())
+		{
+			m_cache[currId] = val.value();
+			stack.pop();
+			continue;
+		}
+
+		auto funcIt = m_functions.find(currId);
+		if (funcIt == m_functions.end())
+			throw std::runtime_error("Function does not exist: " + currId);
+
+		const FunctionDefinition& fn = funcIt->second;
+
+		auto val1 = TryGetCachedValue(fn.operand1);
+		auto val2 = fn.isBinary ? TryGetCachedValue(fn.operand2) : std::optional<double>{};
+
+		if (val1.has_value() && (!fn.isBinary || val2.has_value()))
+		{
+			double result = fn.isBinary ? CalculateResult(val1.value(), fn.operation, val2.value()) : val1.value();
+			m_cache[currId] = result;
+			stack.pop();
+		}
+		else
+		{
+			if (!val1.has_value())
+				stack.push(fn.operand1);
+			else if (!val2.has_value())
+				stack.push(fn.operand2);
+		}
+	}
+
+	return m_cache.at(targetName).value();
+}
+
+double Calculator::CalculateResult(double val1, char operation, double val2) const
+{
+	if (std::isnan(val1) || std::isnan(val2))
+		return NAN;
+
+	switch (operation)
+	{
+	case '+':
+		return val1 + val2;
+	case '-':
+		return val1 - val2;
+	case '*':
+		return val1 * val2;
+	case '/':
+		return (val2 != 0) ? (val1 / val2) : NAN;
+	default:
+		return val1;
+	}
 }
