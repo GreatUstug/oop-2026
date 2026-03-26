@@ -1,10 +1,10 @@
 #include <cctype>
 #include <cmath>
-#include <iomanip>
 #include <iostream>
 #include <stack>
 #include <stdexcept>
 #include <string>
+#include <iomanip>
 #include "./Calculator.h"
 
 Calculator::Calculator() = default;
@@ -36,7 +36,7 @@ double Calculator::TryParseNumber(const std::string& str) const
 	}
 	catch (const std::invalid_argument&)
 	{
-		throw std::invalid_argument("");
+		throw std::invalid_argument("Invalid argument");
 	}
 	catch (const std::out_of_range&)
 	{
@@ -103,7 +103,7 @@ void Calculator::Fn(const std::string& name, const std::string& operand1,
 	fn.operand1 = operand1;
 	fn.operand2 = operand2;
 	fn.operation = operation;
-	fn.isBinary = (operation != Ops::EQUAL);
+	fn.isBinary = (operation != operators::EQUAL);
 	m_functions[name] = fn;
 }
 
@@ -112,14 +112,8 @@ void Calculator::Print(const std::string& name) const
 	auto itVariable = m_variables.find(name);
 	if (itVariable != m_variables.end())
 	{
-		PrintValue(name, itVariable->second);
-		return;
-	}
-	auto itFunction = m_functions.find(name);
-	if (itFunction != m_functions.end())
-	{
-		double value = EvaluateFunction(name);
-		PrintValue(name, value);
+		std::cout << std::fixed << std::setprecision(2);
+		std::cout << name << ':' << itVariable->second << std::endl;
 		return;
 	}
 	throw std::runtime_error("Name does not exist");
@@ -127,25 +121,21 @@ void Calculator::Print(const std::string& name) const
 
 void Calculator::PrintVars() const
 {
+	std::cout << std::fixed << std::setprecision(2);
 	for (const auto& variable : m_variables)
 	{
-		PrintValue(variable.first, variable.second);
+		std::cout << variable.first << ':' << variable.second << std::endl;
 	}
 }
 
 void Calculator::PrintFns() const
 {
+	std::cout << std::fixed << std::setprecision(2);
 	for (const auto& fn : m_functions)
 	{
 		double value = EvaluateFunction(fn.first);
-		PrintValue(fn.first, value);
+		std::cout << fn.first << ':' << value << std::endl;
 	}
-}
-
-void Calculator::PrintValue(const std::string& name, const double value) const
-{
-	std::cout << std::fixed << std::setprecision(2);
-	std::cout << name << ':' << value << std::endl;
 }
 
 void Calculator::ClearCache()
@@ -211,17 +201,19 @@ double Calculator::EvaluateFunction(const std::string& targetName) const
 double Calculator::CalculateResult(double val1, char operation, double val2) const
 {
 	if (std::isnan(val1) || std::isnan(val2))
+	{
 		return NAN;
+	}
 
 	switch (operation)
 	{
-	case Ops::ADD:
+	case operators::ADD:
 		return val1 + val2;
-	case Ops::SUB:
+	case operators::SUB:
 		return val1 - val2;
-	case Ops::MUL:
+	case operators::MUL:
 		return val1 * val2;
-	case Ops::DIV:
+	case operators::DIV:
 		return (val2 != 0) ? (val1 / val2) : NAN;
 	default:
 		return val1;

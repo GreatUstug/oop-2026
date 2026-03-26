@@ -1,322 +1,611 @@
-#include "../Calculator.h"
 #include <gtest/gtest.h>
+#include <iostream>
 #include <sstream>
-#include <streambuf>
+#include "../Calculator.h"
+#include "../FunctionsTypes.h"
 
-TEST(CalculatorTest, CreateVariable)
+int main(int argc, char** argv)
+{
+	::testing::InitGoogleTest(&argc, argv);
+	return RUN_ALL_TESTS();
+}
+
+// var
+
+TEST(VariableDeclarationTest, VarDeclaresNewVariable)
 {
 	Calculator calc;
+
 	EXPECT_NO_THROW(calc.Var("x"));
-}
 
-TEST(CalculatorTest, CreateVariable_Duplicate)
-{
-	Calculator calc;
-	EXPECT_NO_THROW(calc.Var("x"));
-	EXPECT_THROW(calc.Var("x"), std::invalid_argument);
-}
-
-TEST(CalculatorTest, CreateVariable_InvalidName)
-{
-	Calculator calc;
-	EXPECT_THROW(calc.Var(""), std::runtime_error);
-	EXPECT_THROW(calc.Var("123"), std::runtime_error);
-	EXPECT_THROW(calc.Var("x-y"), std::runtime_error);
-}
-
-TEST(CalculatorTest, LetWithNumber)
-{
-	Calculator calc;
-	EXPECT_NO_THROW(calc.Let("x", "42.5"));
-	testing::internal::CaptureStdout();
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
 	calc.Print("x");
-	std::string output = testing::internal::GetCapturedStdout();
-	EXPECT_EQ(output, "x:42.50\n");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "x:nan\n");
 }
 
-TEST(CalculatorTest, LetWithInteger)
-{
-	Calculator calc;
-	EXPECT_NO_THROW(calc.Let("x", "100"));
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	std::string output = testing::internal::GetCapturedStdout();
-	EXPECT_EQ(output, "x:100.00\n");
-}
-
-TEST(CalculatorTest, LetWithNegativeNumber)
-{
-	Calculator calc;
-	EXPECT_NO_THROW(calc.Let("x", "-15.75"));
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	std::string output = testing::internal::GetCapturedStdout();
-	EXPECT_EQ(output, "x:-15.75\n");
-}
-
-TEST(CalculatorTest, LetWithVariable)
-{
-	Calculator calc;
-	calc.Let("x", "10");
-	EXPECT_NO_THROW(calc.Let("y", "x"));
-	testing::internal::CaptureStdout();
-	calc.Print("y");
-	std::string output = testing::internal::GetCapturedStdout();
-	EXPECT_EQ(output, "y:10.00\n");
-}
-
-TEST(CalculatorTest, LetWithVariableNotExists)
-{
-	Calculator calc;
-	EXPECT_THROW(calc.Let("x", "y"), std::runtime_error);
-	EXPECT_THROW(calc.Print("x"), std::runtime_error);
-}
-
-TEST(CalculatorTest, LetWithInvalidIdentifier)
-{
-	Calculator calc;
-	EXPECT_THROW(calc.Let("123", "5"), std::runtime_error);
-	EXPECT_THROW(calc.Let("x-y", "5"), std::runtime_error);
-	EXPECT_THROW(calc.Let("", "5"), std::runtime_error);
-}
-
-TEST(CalculatorTest, LetOverwriteVariable)
-{
-	Calculator calc;
-	calc.Let("x", "10");
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	std::string out1 = testing::internal::GetCapturedStdout();
-	EXPECT_EQ(out1, "x:10.00\n");
-
-	calc.Let("x", "20");
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	std::string out2 = testing::internal::GetCapturedStdout();
-	EXPECT_EQ(out2, "x:20.00\n");
-}
-
-TEST(CalculatorTest, LetChainAssignment)
-{
-	Calculator calc;
-	calc.Let("a", "5");
-	calc.Let("b", "a");
-	calc.Let("c", "b");
-
-	testing::internal::CaptureStdout();
-	calc.Print("a");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "a:5.00\n");
-
-	testing::internal::CaptureStdout();
-	calc.Print("b");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "b:5.00\n");
-
-	testing::internal::CaptureStdout();
-	calc.Print("c");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "c:5.00\n");
-}
-
-TEST(CalculatorTest, PrintVariable)
-{
-	Calculator calc;
-	calc.Let("x", "42.5");
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "x:42.50\n");
-}
-
-TEST(CalculatorTest, PrintNotExists)
-{
-	Calculator calc;
-	EXPECT_THROW(calc.Print("x"), std::runtime_error);
-}
-
-TEST(CalculatorTest, PrintUndefinedVariable)
+TEST(VariableDeclarationTest, VarThrowsOnDuplicateIdentifier)
 {
 	Calculator calc;
 	calc.Var("x");
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "x:nan\n");
+
+	EXPECT_THROW(calc.Var("x"), std::invalid_argument);
 }
 
-TEST(CalculatorTest, FnSimpleAssignment)
+TEST(VariableDeclarationTest, VarThrowsOnNameConflictWithFunction)
+{
+	Calculator calc;
+	calc.Fn("f", "x");
+
+	EXPECT_THROW(calc.Var("f"), std::invalid_argument);
+}
+
+TEST(VariableDeclarationTest, VarThrowsOnInvalidIdentifierStartingWithDigit)
+{
+	Calculator calc;
+	EXPECT_THROW(calc.Var("1var"), std::runtime_error);
+}
+
+TEST(VariableDeclarationTest, VarThrowsOnInvalidIdentifierWithSpecialChars)
+{
+	Calculator calc;
+	EXPECT_THROW(calc.Var("var@name"), std::runtime_error);
+}
+
+TEST(VariableDeclarationTest, VarThrowsOnEmptyIdentifier)
+{
+	Calculator calc;
+	EXPECT_THROW(calc.Var(""), std::runtime_error);
+}
+
+TEST(VariableDeclarationTest, VarAllowsUnderscoreAndAlphanumeric)
+{
+	Calculator calc;
+	EXPECT_NO_THROW(calc.Var("_var1"));
+	EXPECT_NO_THROW(calc.Var("var_name_2"));
+}
+
+TEST(VariableAssignmentTest, LetAssignsNumericValueToExistingVariable)
+{
+	Calculator calc;
+	calc.Var("x");
+
+	EXPECT_NO_THROW(calc.Let("x", "42.5"));
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.Print("x");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "x:42.50\n");
+}
+
+TEST(VariableAssignmentTest, LetCreatesVariableIfNotExists)
+{
+	Calculator calc;
+
+	EXPECT_NO_THROW(calc.Let("x", "42.5"));
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.Print("x");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "x:42.50\n");
+}
+
+TEST(VariableAssignmentTest, LetAssignsFromAnotherVariable)
+{
+	Calculator calc;
+	calc.Let("x", "10");
+	calc.Let("y", "x");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.Print("y");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "y:10.00\n");
+}
+
+TEST(VariableAssignmentTest, LetThrowsWhenValueIsInvalid)
+{
+	Calculator calc;
+	calc.Var("x");
+
+	EXPECT_THROW(calc.Let("x", "abc"), std::runtime_error);
+}
+
+TEST(VariableAssignmentTest, LetThrowsWhenReferencingNonExistentVariable)
+{
+	Calculator calc;
+
+	EXPECT_THROW(calc.Let("x", "nonexistent"), std::runtime_error);
+}
+
+TEST(VariableAssignmentTest, LetThrowsOnInvalidIdentifier)
+{
+	Calculator calc;
+	EXPECT_THROW(calc.Let("1x", "10"), std::runtime_error);
+}
+
+TEST(FunctionDefinitionTest, FnDefinesUnaryFunction)
+{
+	Calculator calc;
+
+	EXPECT_NO_THROW(calc.Fn("f", "x"));
+
+	calc.Let("x", "5");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "f:5.00\n");
+}
+
+TEST(FunctionDefinitionTest, FnDefinesBinaryFunction)
+{
+	Calculator calc;
+
+	EXPECT_NO_THROW(calc.Fn("add", "a", "b", operators::ADD));
+
+	calc.Let("a", "10");
+	calc.Let("b", "20");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "add:30.00\n");
+}
+
+TEST(FunctionDefinitionTest, FnThrowsOnDuplicateIdentifier)
+{
+	Calculator calc;
+	calc.Fn("f", "x");
+
+	EXPECT_THROW(calc.Fn("f", "x"), std::invalid_argument);
+}
+
+TEST(FunctionDefinitionTest, FnThrowsOnNameConflictWithVariable)
+{
+	Calculator calc;
+	calc.Var("x");
+
+	EXPECT_THROW(calc.Fn("x", "y"), std::invalid_argument);
+}
+
+TEST(FunctionDefinitionTest, FnThrowsOnInvalidIdentifier)
+{
+	Calculator calc;
+	EXPECT_THROW(calc.Fn("1f", "x"), std::runtime_error);
+}
+
+TEST(FunctionEvaluationTest, EvaluateSimpleUnaryFunction)
+{
+	Calculator calc;
+	calc.Fn("f", "x");
+	calc.Let("x", "42");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "f:42.00\n");
+}
+
+TEST(FunctionEvaluationTest, EvaluateBinaryAdditionFunction)
+{
+	Calculator calc;
+	calc.Fn("add", "a", "b", operators::ADD);
+	calc.Let("a", "15");
+	calc.Let("b", "25");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "add:40.00\n");
+}
+
+TEST(FunctionEvaluationTest, EvaluateBinarySubtractionFunction)
+{
+	Calculator calc;
+	calc.Fn("sub", "a", "b", operators::SUB);
+	calc.Let("a", "100");
+	calc.Let("b", "30");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "sub:70.00\n");
+}
+
+TEST(FunctionEvaluationTest, EvaluateBinaryMultiplicationFunction)
+{
+	Calculator calc;
+	calc.Fn("mul", "a", "b", operators::MUL);
+	calc.Let("a", "12");
+	calc.Let("b", "8");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "mul:96.00\n");
+}
+
+TEST(FunctionEvaluationTest, EvaluateBinaryDivisionFunction)
+{
+	Calculator calc;
+	calc.Fn("div", "a", "b", operators::DIV);
+	calc.Let("a", "100");
+	calc.Let("b", "4");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "div:25.00\n");
+}
+
+TEST(FunctionEvaluationTest, DivisionByZeroReturnsNan)
+{
+	Calculator calc;
+	calc.Fn("div", "a", "b", operators::DIV);
+	calc.Let("a", "100");
+	calc.Let("b", "0");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "div:nan\n");
+}
+
+TEST(FunctionEvaluationTest, EvaluateChainedFunctions)
+{
+	Calculator calc;
+	calc.Fn("add", "a", "b", operators::ADD);
+	calc.Fn("mul", "x", "y", operators::MUL);
+	calc.Fn("composed", "add", "mul", operators::ADD);
+
+	calc.Let("a", "10");
+	calc.Let("b", "5");
+	calc.Let("x", "3");
+	calc.Let("y", "4");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	std::string output = buffer.str();
+	EXPECT_NE(output.find("add:15.00"), std::string::npos);
+	EXPECT_NE(output.find("mul:12.00"), std::string::npos);
+	EXPECT_NE(output.find("composed:27.00"), std::string::npos);
+}
+
+TEST(PrintTest, PrintVariableExists)
+{
+	Calculator calc;
+	calc.Let("x", "123.456");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.Print("x");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "x:123.46\n");
+}
+
+TEST(PrintTest, PrintVariableNotExistsThrows)
+{
+	Calculator calc;
+
+	EXPECT_THROW(calc.Print("nonexistent"), std::runtime_error);
+}
+
+TEST(PrintTest, PrintVarsPrintsAllVariables)
+{
+	Calculator calc;
+	calc.Let("x", "10");
+	calc.Let("y", "20.5");
+	calc.Var("z");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintVars();
+	std::cout.rdbuf(old);
+
+	std::string output = buffer.str();
+	EXPECT_NE(output.find("x:10.00"), std::string::npos);
+	EXPECT_NE(output.find("y:20.50"), std::string::npos);
+	EXPECT_NE(output.find("z:nan"), std::string::npos);
+}
+
+TEST(PrintTest, PrintFnsPrintsAllFunctions)
+{
+	Calculator calc;
+	calc.Fn("f1", "x");
+	calc.Fn("add", "a", "b", operators::ADD);
+	calc.Let("x", "5");
+	calc.Let("a", "10");
+	calc.Let("b", "15");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	std::string output = buffer.str();
+	EXPECT_NE(output.find("f1:5.00"), std::string::npos);
+	EXPECT_NE(output.find("add:25.00"), std::string::npos);
+}
+
+TEST(CacheTest, ClearCacheAfterVariableUpdate)
+{
+	Calculator calc;
+	calc.Fn("f", "x");
+	calc.Let("x", "10");
+	calc.PrintFns();
+
+	calc.Let("x", "20");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "f:20.00\n");
+}
+
+TEST(EdgeCasesTest, HandleNanValues)
+{
+	Calculator calc;
+	calc.Var("x");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.Print("x");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "x:nan\n");
+}
+
+TEST(EdgeCasesTest, FunctionWithNanOperandReturnsNan)
+{
+	Calculator calc;
+	calc.Fn("add", "a", "b", operators::ADD);
+	calc.Var("a");
+	calc.Let("b", "10");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "add:nan\n");
+}
+
+TEST(EdgeCasesTest, LargeNumbersHandling)
+{
+	Calculator calc;
+	calc.Let("x", "1e308");
+	calc.Let("y", "1e308");
+	calc.Fn("add", "x", "y", operators::ADD);
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	std::string output = buffer.str();
+	EXPECT_NE(output.find("inf"), std::string::npos);
+}
+
+TEST(EdgeCasesTest, NegativeNumbers)
+{
+	Calculator calc;
+	calc.Let("x", "-42.5");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.Print("x");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "x:-42.50\n");
+}
+
+TEST(EdgeCasesTest, ZeroValues)
+{
+	Calculator calc;
+	calc.Let("x", "0");
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.Print("x");
+	std::cout.rdbuf(old);
+
+	EXPECT_EQ(buffer.str(), "x:0.00\n");
+}
+
+TEST(ComplexScenarioTest, VariableReassignment)
 {
 	Calculator calc;
 	calc.Let("x", "10");
 	calc.Fn("f", "x");
-	testing::internal::CaptureStdout();
-	calc.Print("f");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "f:10.00\n");
-}
 
-TEST(CalculatorTest, FnBinaryAddition)
-{
-	Calculator calc;
-	calc.Let("x", "5");
-	calc.Let("y", "3");
-	calc.Fn("f", "x", "y", '+');
-	testing::internal::CaptureStdout();
-	calc.Print("f");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "f:8.00\n");
-}
-
-TEST(CalculatorTest, FnDivisionByZero)
-{
-	Calculator calc;
-	calc.Let("x", "10");
-	calc.Let("y", "0");
-	calc.Fn("f", "x", "y", '/');
-	testing::internal::CaptureStdout();
-	calc.Print("f");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "f:nan\n");
-}
-
-TEST(CalculatorTest, FnUndefinedOperand)
-{
-	Calculator calc;
-	calc.Var("x");
-	calc.Fn("f", "x", "x", '+');
-	testing::internal::CaptureStdout();
-	calc.Print("f");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "f:nan\n");
-}
-
-TEST(CalculatorTest, FnReevaluatesOnPrint)
-{
-	Calculator calc;
-	calc.Let("x", "5");
-	calc.Let("y", "3");
-	calc.Fn("f", "x", "y", '*');
-	testing::internal::CaptureStdout();
-	calc.Print("f");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "f:15.00\n");
-
-	calc.Let("x", "10");
-	testing::internal::CaptureStdout();
-	calc.Print("f");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "f:30.00\n");
-}
-
-TEST(CalculatorTest, PrintVarsEmpty)
-{
-	Calculator calc;
-	testing::internal::CaptureStdout();
-	calc.PrintVars();
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "");
-}
-
-TEST(CalculatorTest, PrintVarsSorted)
-{
-	Calculator calc;
-	calc.Let("z", "3");
-	calc.Let("a", "1");
-	calc.Let("m", "2");
-	testing::internal::CaptureStdout();
-	calc.PrintVars();
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "a:1.00\nm:2.00\nz:3.00\n");
-}
-
-TEST(CalculatorTest, PrintVarsWithUndefined)
-{
-	Calculator calc;
-	calc.Var("x");
-	calc.Let("y", "5");
-	testing::internal::CaptureStdout();
-	calc.PrintVars();
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "x:nan\ny:5.00\n");
-}
-
-TEST(CalculatorTest, PrintFnsEmpty)
-{
-	Calculator calc;
-	testing::internal::CaptureStdout();
+	std::stringstream buffer1;
+	std::streambuf* old = std::cout.rdbuf(buffer1.rdbuf());
 	calc.PrintFns();
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "");
-}
+	std::cout.rdbuf(old);
+	EXPECT_EQ(buffer1.str(), "f:10.00\n");
 
-TEST(CalculatorTest, PrintFnsSorted)
-{
-	Calculator calc;
-	calc.Let("a", "1");
-	calc.Let("b", "2");
-	calc.Fn("z", "a");
-	calc.Fn("a_fn", "b");
-	testing::internal::CaptureStdout();
+	calc.Let("x", "25");
+
+	std::stringstream buffer2;
+	old = std::cout.rdbuf(buffer2.rdbuf());
 	calc.PrintFns();
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "a_fn:2.00\nz:1.00\n");
+	std::cout.rdbuf(old);
+	EXPECT_EQ(buffer2.str(), "f:25.00\n");
 }
 
-TEST(CalculatorTest, ComplexScenario)
+TEST(ComplexScenarioTest, MultipleDependentFunctions)
 {
 	Calculator calc;
-	calc.Var("x");
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "x:nan\n");
 
-	calc.Let("x", "10");
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "x:10.00\n");
+	calc.Let("a", "2");
+	calc.Let("b", "3");
+	calc.Let("c", "4");
 
-	calc.Let("y", "20");
-	testing::internal::CaptureStdout();
-	calc.Print("y");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "y:20.00\n");
+	calc.Fn("ab", "a", "b", operators::ADD);
+	calc.Fn("bc", "b", "c", operators::MUL);
+	calc.Fn("abc", "ab", "bc", operators::ADD);
 
-	calc.Let("z", "x");
-	testing::internal::CaptureStdout();
-	calc.Print("z");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "z:10.00\n");
-
-	calc.Let("x", "30");
-	testing::internal::CaptureStdout();
-	calc.Print("x");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "x:30.00\n");
-
-	testing::internal::CaptureStdout();
-	calc.Print("z");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "z:10.00\n");
-}
-
-TEST(CalculatorTest, FullWorkflow)
-{
-	Calculator calc;
-	calc.Var("a");
-	calc.Var("b");
-	calc.Let("a", "10");
-	calc.Let("b", "5");
-	calc.Fn("sum", "a", "b", '+');
-	calc.Fn("diff", "a", "b", '-');
-	calc.Fn("prod", "a", "b", '*');
-	calc.Fn("quot", "a", "b", '/');
-
-	testing::internal::CaptureStdout();
-	calc.Print("sum");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "sum:15.00\n");
-
-	testing::internal::CaptureStdout();
-	calc.Print("diff");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "diff:5.00\n");
-
-	testing::internal::CaptureStdout();
-	calc.Print("prod");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "prod:50.00\n");
-
-	testing::internal::CaptureStdout();
-	calc.Print("quot");
-	EXPECT_EQ(testing::internal::GetCapturedStdout(), "quot:2.00\n");
-
-	testing::internal::CaptureStdout();
-	calc.PrintVars();
-	std::string vars = testing::internal::GetCapturedStdout();
-	EXPECT_NE(vars.find("a:10.00"), std::string::npos);
-	EXPECT_NE(vars.find("b:5.00"), std::string::npos);
-
-	testing::internal::CaptureStdout();
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
 	calc.PrintFns();
-	std::string fns = testing::internal::GetCapturedStdout();
-	EXPECT_NE(fns.find("diff:5.00"), std::string::npos);
-	EXPECT_NE(fns.find("sum:15.00"), std::string::npos);
+	std::cout.rdbuf(old);
+
+	std::string output = buffer.str();
+	EXPECT_NE(output.find("ab:5.00"), std::string::npos);
+	EXPECT_NE(output.find("bc:12.00"), std::string::npos);
+	EXPECT_NE(output.find("abc:17.00"), std::string::npos);
+}
+
+TEST(Example5Test, FibonacciSequenceCalculationWithLargeNumber)
+{
+	Calculator calc;
+
+	calc.Let("v0", "0");
+	calc.Let("v1", "1");
+
+	calc.Fn("fib0", "v0");
+	calc.Fn("fib1", "v1");
+
+	calc.Fn("fib2", "fib1", "fib0", operators::ADD);
+	calc.Fn("fib3", "fib2", "fib1", operators::ADD);
+	calc.Fn("fib4", "fib3", "fib2", operators::ADD);
+	calc.Fn("fib5", "fib4", "fib3", operators::ADD);
+	calc.Fn("fib6", "fib5", "fib4", operators::ADD);
+	calc.Fn("fib7", "fib6", "fib5", operators::ADD);
+	calc.Fn("fib8", "fib7", "fib6", operators::ADD);
+	calc.Fn("fib9", "fib8", "fib7", operators::ADD);
+	calc.Fn("fib10", "fib9", "fib8", operators::ADD);
+	calc.Fn("fib11", "fib10", "fib9", operators::ADD);
+	calc.Fn("fib12", "fib11", "fib10", operators::ADD);
+	calc.Fn("fib13", "fib12", "fib11", operators::ADD);
+	calc.Fn("fib14", "fib13", "fib12", operators::ADD);
+	calc.Fn("fib15", "fib14", "fib13", operators::ADD);
+	calc.Fn("fib16", "fib15", "fib14", operators::ADD);
+	calc.Fn("fib17", "fib16", "fib15", operators::ADD);
+	calc.Fn("fib18", "fib17", "fib16", operators::ADD);
+	calc.Fn("fib19", "fib18", "fib17", operators::ADD);
+	calc.Fn("fib20", "fib19", "fib18", operators::ADD);
+	calc.Fn("fib21", "fib20", "fib19", operators::ADD);
+	calc.Fn("fib22", "fib21", "fib20", operators::ADD);
+	calc.Fn("fib23", "fib22", "fib21", operators::ADD);
+	calc.Fn("fib24", "fib23", "fib22", operators::ADD);
+	calc.Fn("fib25", "fib24", "fib23", operators::ADD);
+	calc.Fn("fib26", "fib25", "fib24", operators::ADD);
+	calc.Fn("fib27", "fib26", "fib25", operators::ADD);
+	calc.Fn("fib28", "fib27", "fib26", operators::ADD);
+	calc.Fn("fib29", "fib28", "fib27", operators::ADD);
+	calc.Fn("fib30", "fib29", "fib28", operators::ADD);
+	calc.Fn("fib31", "fib30", "fib29", operators::ADD);
+	calc.Fn("fib32", "fib31", "fib30", operators::ADD);
+	calc.Fn("fib33", "fib32", "fib31", operators::ADD);
+	calc.Fn("fib34", "fib33", "fib32", operators::ADD);
+	calc.Fn("fib35", "fib34", "fib33", operators::ADD);
+	calc.Fn("fib36", "fib35", "fib34", operators::ADD);
+	calc.Fn("fib37", "fib36", "fib35", operators::ADD);
+	calc.Fn("fib38", "fib37", "fib36", operators::ADD);
+	calc.Fn("fib39", "fib38", "fib37", operators::ADD);
+	calc.Fn("fib40", "fib39", "fib38", operators::ADD);
+	calc.Fn("fib41", "fib40", "fib39", operators::ADD);
+	calc.Fn("fib42", "fib41", "fib40", operators::ADD);
+	calc.Fn("fib43", "fib42", "fib41", operators::ADD);
+	calc.Fn("fib44", "fib43", "fib42", operators::ADD);
+	calc.Fn("fib45", "fib44", "fib43", operators::ADD);
+	calc.Fn("fib46", "fib45", "fib44", operators::ADD);
+	calc.Fn("fib47", "fib46", "fib45", operators::ADD);
+	calc.Fn("fib48", "fib47", "fib46", operators::ADD);
+	calc.Fn("fib49", "fib48", "fib47", operators::ADD);
+	calc.Fn("fib50", "fib49", "fib48", operators::ADD);
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	std::string output = buffer.str();
+	EXPECT_NE(output.find("fib50:12586269025.00"), std::string::npos);
+
+	buffer.str("");
+	calc.Let("v0", "1");
+
+	old = std::cout.rdbuf(buffer.rdbuf());
+	calc.PrintFns();
+	std::cout.rdbuf(old);
+
+	output = buffer.str();
+	EXPECT_NE(output.find("fib50:20365011074.00"), std::string::npos);
+}
+
+TEST(LargeChainTest, CacheWorksWithLargeChain)
+{
+	Calculator calc;
+
+	calc.Let("x", "1");
+	calc.Fn("f1", "x");
+
+	const int CHAIN_SIZE = 1000000;
+
+	for (int i = 2; i <= CHAIN_SIZE; ++i)
+	{
+		std::string current = "f" + std::to_string(i);
+		std::string previous = "f" + std::to_string(i - 1);
+		calc.Fn(current, previous, "x", operators::ADD);
+	}
+
+	std::stringstream buffer;
+	std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+
+	calc.PrintFns();
+
+	std::cout.rdbuf(old);
+	std::string output = buffer.str();
+	EXPECT_NE(output.find(("f" + std::to_string(CHAIN_SIZE) + ":" + std::to_string(CHAIN_SIZE) + ".00")), std::string::npos);
+
+	buffer.str("");
+	old = std::cout.rdbuf(buffer.rdbuf());
+
+	calc.PrintFns();
+
+	std::cout.rdbuf(old);
+	output = buffer.str();
+	EXPECT_NE(output.find(("f" + std::to_string(CHAIN_SIZE) + ":" + std::to_string(CHAIN_SIZE) + ".00")), std::string::npos);
+
+	buffer.str("");
+	old = std::cout.rdbuf(buffer.rdbuf());
+
+	calc.Let("x", "3");
+	calc.PrintFns();
+
+	std::cout.rdbuf(old);
+	output = buffer.str();
+	EXPECT_NE(output.find(("f" + std::to_string(CHAIN_SIZE) + ":" + std::to_string(CHAIN_SIZE * 3) + ".00")), std::string::npos);
 }

@@ -1,0 +1,73 @@
+classDiagram
+    class Calculator {
+        -map~string, double~ m_variables
+        -map~string, FunctionDefinition~ m_functions
+        -unordered_map~string, optional~double~~ m_cache
+        +Calculator()
+        +Var(string name)
+        +Let(string name, string value)
+        +Fn(string name, string operand1, string operand2, char operation)
+        +Print(string name) const
+        +PrintVars() const
+        +PrintFns() const
+        -ValidateIdentifier(string name) const
+        -TryParseNumber(string str) const double
+        -IsIdentifierExists(string nameIdent) const bool
+        -IsFunctionExists(string nameFunc) const bool
+        -EvaluateFunction(string name) const double
+        -TryGetCachedValue(string id) const optional~double~
+        -CalculateResult(double val1, char operation, double val2) const double
+        -ClearCache()
+    }
+
+    class FunctionDefinition {
+        +string operand1
+        +string operand2
+        +char operation
+        +bool isBinary
+    }
+
+    class Ops {
+        <<namespace>>
+        +constexpr char ADD = '+'
+        +constexpr char SUB = '-'
+        +constexpr char MUL = '*'
+        +constexpr char DIV = '/'
+        +constexpr char EQUAL = '='
+    }
+
+    class CalculatorCommandsHandler {
+        +CalculatorCommandsHandler(Calculator& calc)
+    }
+
+    class Command {
+        <<enumeration>>
+        Var
+        Let
+        Fn
+        Print
+        PrintVars
+        PrintFns
+        Unknown
+    }
+
+    class CommandData {
+        +Command command
+        +string identifier1
+        +string identifier2
+        +string identifier3
+        +char operation
+    }
+
+    class main {
+        +main()
+    }
+
+    Calculator --> FunctionDefinition : contains
+    Calculator ..> Ops : uses
+    CalculatorCommandsHandler --> Calculator : uses
+    CalculatorCommandsHandler --> Command : uses
+    CalculatorCommandsHandler --> CommandData : uses
+    main --> Calculator : creates
+    main --> CalculatorCommandsHandler : calls
+вместо идентификаторов 1 2 3 использовать массив

@@ -1,15 +1,10 @@
-#include "CalculatorCommandsHandler.h"
+#include "FunctionsTypes.h"
 #include <cctype>
 #include <iostream>
 #include <sstream>
 #include <string>
-
-const std::string CMD_VAR = "var";
-const std::string CMD_LET = "let";
-const std::string CMD_FN = "fn";
-const std::string CMD_PRINT = "print";
-const std::string CMD_PRINTVARS = "printvars";
-const std::string CMD_PRINTFNS = "printfns";
+#include <unordered_map>
+#include "CalculatorCommandsHandler.h"
 
 enum class Command
 {
@@ -22,21 +17,21 @@ enum class Command
 	Unknown
 };
 
+//std::optional operation
 struct CommandData
 {
 	Command command;
 	std::string identifier1;
 	std::string identifier2;
 	std::string identifier3;
-	char operation = '=';
+	char operation = operators::EQUAL;
 };
 
-CommandData ReadCommand(const std::string& line);
+CommandData ParseCommand(const std::string& line);
+void Trim(std::string& str);
 Command StringToCommand(const std::string& str);
-std::string ExtractNextToken(std::istringstream& iss);
-bool IsOperationChar(char c);
-void ParseFunctionExpression(const std::string& expr, std::string& operand1, std::string& operand2, char& operation);
-void PerformCommand(Calculator& calculator, const CommandData& cmd);
+char FindOperation(const std::string& expr, size_t& opPos);
+void ExecuteCommand(Calculator& calculator, const CommandData& data);
 
 void CalculatorCommandsHandler(Calculator& calculator)
 {
@@ -45,225 +40,171 @@ void CalculatorCommandsHandler(Calculator& calculator)
 	{
 		try
 		{
-			auto cmd = ReadCommand(line);
-			PerformCommand(calculator, cmd);
+			if (line.empty())
+				continue;
+			auto cmd = ParseCommand(line);
+			ExecuteCommand(calculator, cmd);
 		}
-		catch (const std::exception& e)
+		catch (const std::exception& error)
 		{
-			std::cout << e.what() << std::endl;
+			std::cout << error.what() << std::endl;
 		}
 	}
 }
 
-std::string ExtractNextToken(std::istringstream& iss)
+CommandData ParseCommand(const std::string& line)
 {
-	std::string token;
-	iss >> token;
-	return token;
-}
+	std::istringstream ss(line);
+	std::string commandStr, commandArgs;
 
-bool IsOperationChar(char c)
-{
-	return c == '+' || c == '-' || c == '*' || c == '/' || c == '=';
-}
+	if (ss >> commandStr)
+		std::getline(ss, commandArgs);
 
-void ParseFunctionExpression(const std::string& expr,  std::string& operand1, std::string& operand2, char& operation)
-{
-	for (size_t i = 0; i < expr.length(); ++i)
+	Trim(commandArgs);
+	auto command = StringToCommand(commandStr);
+
+	if (command == Command::Unknown)
+		throw std::invalid_argument("Unknown command: " + commandStr);
+
+	CommandData data{ command, "", "", "", operators::EQUAL };
+	//optional operation
+	switch (command)
 	{
-		if (IsOperationChar(expr[i]))
-		{
-			operand1 = expr.substr(0, i);
-			operation = expr[i];
+	case Command::Var:
+	case Command::Print:
+		data.identifier1 = commandArgs;
+		Trim(data.identifier1);
+		if (data.identifier1.empty())
+			throw std::invalid_argument("Command requires identifier");
+		break;
 
-			if (operation == '=')
+	case Command::Let:
+	case Command::Fn: {
+		auto eqPos = commandArgs.find(operators::EQUAL);
+		if (eqPos == std::string::npos || eqPos == 0)
+			throw std::invalid_argument("Command requires name=expression");
+		// отдельная функция, которая парсит аргументы и выплёвывает массив
+
+		data.identifier1 = commandArgs.substr(0, eqPos);
+		Trim(data.identifier1);
+
+		std::string rest = commandArgs.substr(eqPos + 1);
+		Trim(rest);
+
+		if (data.identifier1.empty() || rest.empty())
+			throw std::invalid_argument("Command requires name and value/expression");
+
+		if (command == Command::Let)
+		{
+			data.identifier2 = rest;
+		}
+		else
+		{
+			size_t opPos = std::string::npos;
+			char op = FindOperation(rest, opPos);
+
+			if (opPos == std::string::npos)
 			{
-				operand2 = expr.substr(i + 1);
+				data.identifier2 = rest;
 			}
 			else
 			{
-				operand2 = expr.substr(i + 1);
-			}
-			return;
-		}
-	}
-	operand1 = expr;
-	operation = '=';
-	operand2 = "";
-}
+				data.identifier2 = rest.substr(0, opPos);
+				data.identifier3 = rest.substr(opPos + 1);
+				data.operation = op;
+				Trim(data.identifier2);
+				Trim(data.identifier3);
 
-CommandData ReadCommand(const std::string& line)
-{
-	std::istringstream iss(line);
-	std::string commandStr;
-
-	if (!(iss >> commandStr))
-	{
-		throw std::invalid_argument("Unknown command");
-	}
-
-	auto command = StringToCommand(commandStr);
-	if (command == Command::Unknown)
-	{
-		throw std::invalid_argument("Unknown command");
-	}
-
-	CommandData cmdData;
-	cmdData.command = command;
-
-	switch (command)
-	{
-	case Command::Var: {
-		std::string name = ExtractNextToken(iss);
-		if (name.empty())
-		{
-			throw std::invalid_argument("Var requires identifier");
-		}
-		std::string next;
-		iss >> next;
-		if (next == "=")
-		{
-			name = ExtractNextToken(iss);
-		}
-		cmdData.identifier1 = name;
-		break;
-	}
-
-	case Command::Let: {
-		std::string name = ExtractNextToken(iss);
-		if (name.empty())
-		{
-			throw std::invalid_argument("Let requires identifier");
-		}
-		// Ожидаем '='
-		std::string eq;
-		iss >> eq;
-		if (eq != "=")
-		{
-			throw std::invalid_argument("Let requires '=' after identifier");
-		}
-		std::string value = ExtractNextToken(iss);
-		if (value.empty())
-		{
-			throw std::invalid_argument("Let requires value");
-		}
-		cmdData.identifier1 = name;
-		cmdData.identifier2 = value;
-		break;
-	}
-
-	case Command::Fn: {
-		std::string name = ExtractNextToken(iss);
-		if (name.empty())
-		{
-			throw std::invalid_argument("Fn requires function name");
-		}
-		// Ожидаем '='
-		std::string eq;
-		iss >> eq;
-		if (eq != "=")
-		{
-			throw std::invalid_argument("Fn requires '=' after function name");
-		}
-
-		// Читаем выражение функции - всё что осталось в строке
-		std::string expression;
-		std::string part;
-		while (iss >> part)
-		{
-			if (!expression.empty())
-				expression += " ";
-			expression += part;
-		}
-
-		if (expression.empty())
-		{
-			throw std::invalid_argument("Fn requires expression");
-		}
-
-		// Удаляем пробелы из выражения для парсинга
-		std::string compactExpr;
-		for (char c : expression)
-		{
-			if (!std::isspace(c))
-			{
-				compactExpr += c;
+				if (data.identifier2.empty() || data.identifier3.empty())
+					throw std::invalid_argument("Invalid function expression");
 			}
 		}
-
-		ParseFunctionExpression(compactExpr, cmdData.identifier2, cmdData.identifier3, cmdData.operation);
-		cmdData.identifier1 = name;
-		break;
-	}
-
-	case Command::Print: {
-		std::string name = ExtractNextToken(iss);
-		if (name.empty())
-		{
-			throw std::invalid_argument("Print requires identifier");
-		}
-		cmdData.identifier1 = name;
 		break;
 	}
 
 	case Command::PrintVars:
 	case Command::PrintFns:
-		// Без аргументов
 		break;
 
 	default:
-		throw std::invalid_argument("Unhandled command");
+		break;
 	}
 
-	return cmdData;
+	return data;
+}
+//лямбда на аргументы. подаем арги и выполняем аргумент. парсинг сразу в команду
+//std::function CreatePrintVarsCommand() {
+//	return [](std::vector<std::string>) {
+//
+//	};
+//}
+
+void Trim(std::string& str)
+{
+	auto start = str.find_first_not_of(" \t\r\n");
+	if (start == std::string::npos)
+	{
+		str.clear();
+		return;
+	}
+	auto end = str.find_last_not_of(" \t\r\n");
+	str = str.substr(start, end - start + 1);
 }
 
 Command StringToCommand(const std::string& str)
 {
-	if (str == CMD_VAR)
-		return Command::Var;
-	if (str == CMD_LET)
-		return Command::Let;
-	if (str == CMD_FN)
-		return Command::Fn;
-	if (str == CMD_PRINT)
-		return Command::Print;
-	if (str == CMD_PRINTVARS)
-		return Command::PrintVars;
-	if (str == CMD_PRINTFNS)
-		return Command::PrintFns;
-	return Command::Unknown;
+	static const std::unordered_map<std::string, Command> CMD_MAP = {
+		{ "var", Command::Var },
+		{ "let", Command::Let },
+		{ "fn", Command::Fn },
+		{ "print", Command::Print },
+		{ "printvars", Command::PrintVars },
+		{ "printfns", Command::PrintFns }
+	};
+
+	auto it = CMD_MAP.find(str);
+	return it != CMD_MAP.end() ? it->second : Command::Unknown;
 }
 
-void PerformCommand(Calculator& calculator, const CommandData& cmd)
+static char FindOperation(const std::string& expr, size_t& opPos)
 {
-	switch (cmd.command)
+	for (char op : { operators::ADD, operators::SUB, operators::MUL, operators::DIV })
+	{
+		auto pos = expr.find(op);
+		if (pos != std::string::npos && (opPos == std::string::npos || pos < opPos))
+		{
+			opPos = pos;
+			return op;
+		}
+	}
+	opPos = std::string::npos;
+	return operators::EQUAL;
+}
+
+void ExecuteCommand(Calculator& calculator, const CommandData& data)
+{
+	switch (data.command)
 	{
 	case Command::Var:
-		calculator.Var(cmd.identifier1);
+		calculator.Var(data.identifier1);
 		break;
-
 	case Command::Let:
-		calculator.Let(cmd.identifier1, cmd.identifier2);
+		calculator.Let(data.identifier1, data.identifier2);
 		break;
-
 	case Command::Fn:
-		calculator.Fn(cmd.identifier1, cmd.identifier2, cmd.identifier3, cmd.operation);
+		calculator.Fn(data.identifier1, data.identifier2, data.identifier3, data.operation);
 		break;
-
 	case Command::Print:
-		calculator.Print(cmd.identifier1);
+		calculator.Print(data.identifier1);
 		break;
-
 	case Command::PrintVars:
 		calculator.PrintVars();
 		break;
-
 	case Command::PrintFns:
 		calculator.PrintFns();
 		break;
-
 	default:
-		throw std::invalid_argument("Unhandled command");
+		break;
 	}
 }
+

@@ -8,12 +8,14 @@ struct FunctionDefinition
 	char operation;
 	bool isBinary = false;
 };
-
-namespace Ops
+// нейминг namespace
+namespace operators
 {
-constexpr char ADD = '+';
-constexpr char SUB = '-';
-constexpr char MUL = '*';
-constexpr char DIV = '/';
-constexpr char EQUAL = '=';
+	constexpr char ADD = '+';
+	constexpr char SUB = '-';
+	constexpr char MUL = '*';
+	constexpr char DIV = '/';
+	constexpr char EQUAL = '=';
+	constexpr char PLUG = '\0';
+	//заглушка вместо = нуль терминат, например
 }

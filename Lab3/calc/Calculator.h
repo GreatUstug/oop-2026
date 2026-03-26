@@ -25,11 +25,11 @@ private:
 	bool IsIdentifierExists(const std::string& nameIdent) const;
 	bool IsFunctionExists(const std::string& nameFunc) const;
 	double EvaluateFunction(const std::string& name) const;
-	void PrintValue(const std::string& name, const double value) const;
 	std::optional<double> TryGetCachedValue(const std::string& id) const;
 	double CalculateResult(double val1, char operation, double val2) const;
 	void ClearCache();
 	std::map<std::string, double> m_variables;
 	std::map<std::string, FunctionDefinition> m_functions;
 	mutable std::unordered_map<std::string, std::optional<double>> m_cache;
+	// static в классах, для кеширования результатов функций - ознакомиться
 };
