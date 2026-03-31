@@ -6,6 +6,7 @@
 #include <string>
 #include <iomanip>
 #include "./Calculator.h"
+#include "./FunctionsTypes.h"
 
 Calculator::Calculator() = default;
 

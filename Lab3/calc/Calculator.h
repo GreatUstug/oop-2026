@@ -14,7 +14,7 @@ public:
 	void Var(const std::string& name);
 	void Let(const std::string& name, const std::string& value);
 	void Fn(const std::string& name, const std::string& operand1,
-		const std::string& operand2 = "", char operation = '=');
+		const std::string& operand2 = "", char operation = operators::NONE);
 	void Print(const std::string& name) const;
 	void PrintVars() const;
 	void PrintFns() const;

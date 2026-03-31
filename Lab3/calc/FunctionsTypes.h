@@ -16,6 +16,6 @@ namespace operators
 	constexpr char MUL = '*';
 	constexpr char DIV = '/';
 	constexpr char EQUAL = '=';
-	constexpr char PLUG = '\0';
+	constexpr char NONE = '\0';
 	//заглушка вместо = нуль терминат, например
 }

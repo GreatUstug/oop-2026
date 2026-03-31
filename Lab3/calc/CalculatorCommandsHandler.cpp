@@ -4,6 +4,8 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <optional>
+#include <vector>
 #include "CalculatorCommandsHandler.h"
 
 enum class Command
@@ -21,10 +23,8 @@ enum class Command
 struct CommandData
 {
 	Command command;
-	std::string identifier1;
-	std::string identifier2;
-	std::string identifier3;
-	char operation = operators::EQUAL;
+	std::vector<std::string> args;
+	std::optional<char> operation = operators::EQUAL;
 };
 
 CommandData ParseCommand(const std::string& line);
@@ -41,7 +41,9 @@ void CalculatorCommandsHandler(Calculator& calculator)
 		try
 		{
 			if (line.empty())
+			{
 				continue;
+			}
 			auto cmd = ParseCommand(line);
 			ExecuteCommand(calculator, cmd);
 		}
@@ -64,59 +66,72 @@ CommandData ParseCommand(const std::string& line)
 	auto command = StringToCommand(commandStr);
 
 	if (command == Command::Unknown)
+	{
 		throw std::invalid_argument("Unknown command: " + commandStr);
+	}
 
-	CommandData data{ command, "", "", "", operators::EQUAL };
-	//optional operation
+	CommandData data{ command, {}, std::nullopt };
+	// std::optional operation
 	switch (command)
 	{
 	case Command::Var:
 	case Command::Print:
-		data.identifier1 = commandArgs;
-		Trim(data.identifier1);
-		if (data.identifier1.empty())
+		if (commandArgs.empty())
+		{
 			throw std::invalid_argument("Command requires identifier");
+		}
+		data.args.push_back(commandArgs);
 		break;
-
 	case Command::Let:
 	case Command::Fn: {
 		auto eqPos = commandArgs.find(operators::EQUAL);
 		if (eqPos == std::string::npos || eqPos == 0)
+		{
 			throw std::invalid_argument("Command requires name=expression");
+		}
 		// отдельная функция, которая парсит аргументы и выплёвывает массив
 
-		data.identifier1 = commandArgs.substr(0, eqPos);
-		Trim(data.identifier1);
+		std::string identifier = commandArgs.substr(0, eqPos);
+		Trim(identifier);
 
-		std::string rest = commandArgs.substr(eqPos + 1);
-		Trim(rest);
+		data.args.push_back(identifier);
 
-		if (data.identifier1.empty() || rest.empty())
+		std::string expression = commandArgs.substr(eqPos + 1);
+		Trim(expression);
+
+		if (identifier.empty() || expression.empty())
+		{
 			throw std::invalid_argument("Command requires name and value/expression");
+		}
 
 		if (command == Command::Let)
 		{
-			data.identifier2 = rest;
+			data.args.push_back(expression);
 		}
 		else
 		{
 			size_t opPos = std::string::npos;
-			char op = FindOperation(rest, opPos);
+			char op = FindOperation(expression, opPos);
 
 			if (opPos == std::string::npos)
 			{
-				data.identifier2 = rest;
+				data.args.push_back(expression);
+				data.args.push_back("");
+				data.operation = std::nullopt;
 			}
 			else
 			{
-				data.identifier2 = rest.substr(0, opPos);
-				data.identifier3 = rest.substr(opPos + 1);
-				data.operation = op;
-				Trim(data.identifier2);
-				Trim(data.identifier3);
+				std::string operand1 = expression.substr(0, opPos);
+				std::string operand2 = expression.substr(opPos + 1);
+				Trim(operand1);
+				Trim(operand2);
 
-				if (data.identifier2.empty() || data.identifier3.empty())
-					throw std::invalid_argument("Invalid function expression");
+				if (operand1.empty() || operand2.empty())
+					throw std::invalid_argument("Invalid function expression: operands cannot be empty");
+
+				data.args.push_back(operand1);
+				data.args.push_back(operand2);
+				data.operation = op;
 			}
 		}
 		break;
@@ -186,25 +201,47 @@ void ExecuteCommand(Calculator& calculator, const CommandData& data)
 	switch (data.command)
 	{
 	case Command::Var:
-		calculator.Var(data.identifier1);
+		if (data.args.empty())
+			throw std::invalid_argument("Var requires identifier");
+		calculator.Var(data.args[0]);
 		break;
+
 	case Command::Let:
-		calculator.Let(data.identifier1, data.identifier2);
+		if (data.args.size() < 2)
+			throw std::invalid_argument("Let requires name and value");
+		calculator.Let(data.args[0], data.args[1]);
 		break;
+
 	case Command::Fn:
-		calculator.Fn(data.identifier1, data.identifier2, data.identifier3, data.operation);
+		if (data.args.size() < 2)
+			throw std::invalid_argument("Fn requires name and expression");
+
+		if (data.args.size() == 2)
+		{
+			calculator.Fn(data.args[0], data.args[1], "", operators::NONE);
+		}
+		else if (data.args.size() >= 3)
+		{
+			char operation = data.operation.value_or(operators::NONE);
+			calculator.Fn(data.args[0], data.args[1], data.args[2], operation);
+		}
 		break;
+
 	case Command::Print:
-		calculator.Print(data.identifier1);
+		if (data.args.empty())
+			throw std::invalid_argument("Print requires identifier");
+		calculator.Print(data.args[0]);
 		break;
+
 	case Command::PrintVars:
 		calculator.PrintVars();
 		break;
+
 	case Command::PrintFns:
 		calculator.PrintFns();
 		break;
+
 	default:
 		break;
 	}
 }
-
