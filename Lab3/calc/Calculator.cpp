@@ -113,7 +113,7 @@ void Calculator::Print(const std::string& name) const
 	auto itVariable = m_variables.find(name);
 	if (itVariable != m_variables.end())
 	{
-		std::cout << std::fixed << std::setprecision(2);
+		std::cout << std::fixed << std::setprecision(OUTPUT_PRECISION);
 		std::cout << name << ':' << itVariable->second << std::endl;
 		return;
 	}
@@ -122,7 +122,7 @@ void Calculator::Print(const std::string& name) const
 
 void Calculator::PrintVars() const
 {
-	std::cout << std::fixed << std::setprecision(2);
+	std::cout << std::fixed << std::setprecision(OUTPUT_PRECISION);
 	for (const auto& variable : m_variables)
 	{
 		std::cout << variable.first << ':' << variable.second << std::endl;
@@ -131,7 +131,7 @@ void Calculator::PrintVars() const
 
 void Calculator::PrintFns() const
 {
-	std::cout << std::fixed << std::setprecision(2);
+	std::cout << std::fixed << std::setprecision(OUTPUT_PRECISION);
 	for (const auto& fn : m_functions)
 	{
 		double value = EvaluateFunction(fn.first);

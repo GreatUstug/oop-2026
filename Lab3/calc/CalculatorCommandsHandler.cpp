@@ -6,36 +6,42 @@
 #include <unordered_map>
 #include <optional>
 #include <vector>
+#include <functional>
 #include "CalculatorCommandsHandler.h"
 
-enum class Command
+namespace command
 {
-	Var,
-	Let,
-	Fn,
-	Print,
-	PrintVars,
-	PrintFns,
-	Unknown
+	const std::string VAR = Var;
+	const std::string LET = Let;
+	const std::string FN = Fn;
+	const std::string PRINT = Print;
+	const std::string PRINT_VARS = PrintVars;
+	const std::string PRINT_FNS = PrintFns;
+	const std::string UNKNOWN = Unknown;
 };
 
-//std::optional operation
+// std::optional operation +
+// использования вектора для передачи аргументов, чтобы не хранить несколько сразу за ненадобностью +
 struct CommandData
 {
-	Command command;
+	std::string commandName;
 	std::vector<std::string> args;
 	std::optional<char> operation = operators::EQUAL;
 };
 
+using CommandHandler = std::function<void(Calculator&, const std::vector<std::string>&, std::optional<char>)>;
+using Handlers = std::unordered_map<std::string, CommandHandler>;
+
+std::unordered_map<std::string, CommandHandler> InitCalculatorCommandHandlers();
 CommandData ParseCommand(const std::string& line);
 void Trim(std::string& str);
-Command StringToCommand(const std::string& str);
 char FindOperation(const std::string& expr, size_t& opPos);
-void ExecuteCommand(Calculator& calculator, const CommandData& data);
+void ExecuteCommand(Calculator& calculator, const CommandData& data, const Handlers& handlers);
 
 void CalculatorCommandsHandler(Calculator& calculator)
 {
 	std::string line;
+	Handlers handlers = InitCalculatorCommandHandlers();
 	while (std::getline(std::cin, line))
 	{
 		try
@@ -45,7 +51,7 @@ void CalculatorCommandsHandler(Calculator& calculator)
 				continue;
 			}
 			auto cmd = ParseCommand(line);
-			ExecuteCommand(calculator, cmd);
+			ExecuteCommand(calculator, cmd, handlers);
 		}
 		catch (const std::exception& error)
 		{
@@ -54,6 +60,57 @@ void CalculatorCommandsHandler(Calculator& calculator)
 	}
 }
 
+std::unordered_map<std::string, CommandHandler> InitCalculatorCommandHandlers()
+{
+	std::unordered_map<std::string, CommandHandler> handlers;
+
+	handlers["var"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
+		if (args.empty())
+			throw std::invalid_argument("Var requires identifier");
+		calc.Var(args[0]);
+	};
+
+	handlers["let"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
+		if (args.size() < 2)
+			throw std::invalid_argument("Let requires name and value");
+		calc.Let(args[0], args[1]);
+	};
+
+	handlers["fn"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char> op) {
+		if (args.size() < 2)
+			throw std::invalid_argument("Fn requires name and expression");
+
+		if (args.size() == 2)
+		{
+			calc.Fn(args[0], args[1], "", operators::NONE);
+		}
+		else if (args.size() >= 3)
+		{
+			char operation = op.value_or(operators::NONE);
+			calc.Fn(args[0], args[1], args[2], operation);
+		}
+	};
+
+	handlers["print"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
+		if (args.empty())
+		{
+			throw std::invalid_argument("Print requires identifier");
+		}
+		calc.Print(args[0]);
+	};
+
+	handlers["printvars"] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
+		calc.PrintVars();
+	};
+
+	handlers["printfns"] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
+		calc.PrintFns();
+	};
+
+	return handlers;
+}
+
+// отдельная функция, которая парсит аргументы и выплёвывает массив
 CommandData ParseCommand(const std::string& line)
 {
 	std::istringstream ss(line);
@@ -63,33 +120,24 @@ CommandData ParseCommand(const std::string& line)
 		std::getline(ss, commandArgs);
 
 	Trim(commandArgs);
-	auto command = StringToCommand(commandStr);
 
-	if (command == Command::Unknown)
-	{
-		throw std::invalid_argument("Unknown command: " + commandStr);
-	}
+	CommandData data{ commandStr, {}, std::nullopt };
 
-	CommandData data{ command, {}, std::nullopt };
-	// std::optional operation
-	switch (command)
+	if (commandStr == command::VAR || commandStr == command::PRINT)
 	{
-	case Command::Var:
-	case Command::Print:
 		if (commandArgs.empty())
 		{
 			throw std::invalid_argument("Command requires identifier");
 		}
 		data.args.push_back(commandArgs);
-		break;
-	case Command::Let:
-	case Command::Fn: {
+	}
+	else if (commandStr == command::LET || commandStr == command::FN)
+	{
 		auto eqPos = commandArgs.find(operators::EQUAL);
 		if (eqPos == std::string::npos || eqPos == 0)
 		{
 			throw std::invalid_argument("Command requires name=expression");
 		}
-		// отдельная функция, которая парсит аргументы и выплёвывает массив
 
 		std::string identifier = commandArgs.substr(0, eqPos);
 		Trim(identifier);
@@ -104,7 +152,7 @@ CommandData ParseCommand(const std::string& line)
 			throw std::invalid_argument("Command requires name and value/expression");
 		}
 
-		if (command == Command::Let)
+		if (commandStr == command::LET)
 		{
 			data.args.push_back(expression);
 		}
@@ -134,20 +182,10 @@ CommandData ParseCommand(const std::string& line)
 				data.operation = op;
 			}
 		}
-		break;
 	}
-
-	case Command::PrintVars:
-	case Command::PrintFns:
-		break;
-
-	default:
-		break;
-	}
-
 	return data;
 }
-//лямбда на аргументы. подаем арги и выполняем аргумент. парсинг сразу в команду
+//лямбда на аргументы. подаем арги и выполняем аргумент. парсинг сразу в команду +
 //std::function CreatePrintVarsCommand() {
 //	return [](std::vector<std::string>) {
 //
@@ -196,52 +234,12 @@ static char FindOperation(const std::string& expr, size_t& opPos)
 	return operators::EQUAL;
 }
 
-void ExecuteCommand(Calculator& calculator, const CommandData& data)
+void ExecuteCommand(Calculator& calculator, const CommandData& data, const Handlers& handlers)
 {
-	switch (data.command)
+	auto handlersIt = handlers.find(data.commandName);
+	if (handlersIt = handlers.end())
 	{
-	case Command::Var:
-		if (data.args.empty())
-			throw std::invalid_argument("Var requires identifier");
-		calculator.Var(data.args[0]);
-		break;
-
-	case Command::Let:
-		if (data.args.size() < 2)
-			throw std::invalid_argument("Let requires name and value");
-		calculator.Let(data.args[0], data.args[1]);
-		break;
-
-	case Command::Fn:
-		if (data.args.size() < 2)
-			throw std::invalid_argument("Fn requires name and expression");
-
-		if (data.args.size() == 2)
-		{
-			calculator.Fn(data.args[0], data.args[1], "", operators::NONE);
-		}
-		else if (data.args.size() >= 3)
-		{
-			char operation = data.operation.value_or(operators::NONE);
-			calculator.Fn(data.args[0], data.args[1], data.args[2], operation);
-		}
-		break;
-
-	case Command::Print:
-		if (data.args.empty())
-			throw std::invalid_argument("Print requires identifier");
-		calculator.Print(data.args[0]);
-		break;
-
-	case Command::PrintVars:
-		calculator.PrintVars();
-		break;
-
-	case Command::PrintFns:
-		calculator.PrintFns();
-		break;
-
-	default:
-		break;
+		throw std::invalid_argument("Unknown command: " + data.commandName);
 	}
+
 }

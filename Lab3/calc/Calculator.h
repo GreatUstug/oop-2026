@@ -18,7 +18,7 @@ public:
 	void Print(const std::string& name) const;
 	void PrintVars() const;
 	void PrintFns() const;
-
+	const int OUTPUT_PRECISION = 2;
 private:
 	void ValidateIdentifier(const std::string& name) const;
 	double TryParseNumber(const std::string& str) const;
