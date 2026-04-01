@@ -106,6 +106,7 @@ void Calculator::Fn(const std::string& name, const std::string& operand1,
 	fn.operation = operation;
 	fn.isBinary = (operation != std::nullopt);
 	m_functions[name] = fn;
+	ClearCache();
 }
 
 void Calculator::Print(const std::string& name) const
@@ -208,7 +209,7 @@ double Calculator::CalculateResult(double val1, std::optional<char> operation, d
 
 	if (!operation.has_value())
 	{
-		return val1; // унарная функция - возвращаем первый операнд
+		return val1;
 	}
 
 	switch (operation.value())

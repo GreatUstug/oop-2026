@@ -29,6 +29,12 @@ struct CommandData
 	std::optional<char> operation = std::nullopt;
 };
 
+struct ParsedArguments
+{
+	std::vector<std::string> args;
+	std::optional<char> operation;
+};
+
 using CommandHandler = std::function<void(Calculator&, const std::vector<std::string>&, std::optional<char>)>;
 using Handlers = std::unordered_map<std::string, CommandHandler>;
 
@@ -138,14 +144,23 @@ CommandData ParseCommand(const std::string& line)
 	Trim(commandArgs);
 
 	CommandData data{ commandStr, {}, std::nullopt };
+	ParsedArguments parsedData = GetArgsForCommand(commandStr, commandArgs);
+	data.args = std::move(parsedData.args);
+	data.operation = parsedData.operation;
+	
+	return data;
+}
 
+ParsedArguments GetArgsForCommand(const std::string& commandStr, const std::string& commandArgs) 
+{
+	ParsedArguments parsedData;
 	if (commandStr == command::VAR || commandStr == command::PRINT)
 	{
 		if (commandArgs.empty())
 		{
 			throw std::invalid_argument("Command requires identifier");
 		}
-		data.args.push_back(commandArgs);
+		parsedData.args.push_back(commandArgs);
 	}
 	else if (commandStr == command::LET || commandStr == command::FN)
 	{
@@ -158,7 +173,7 @@ CommandData ParseCommand(const std::string& line)
 		std::string identifier = commandArgs.substr(0, eqPos);
 		Trim(identifier);
 
-		data.args.push_back(identifier);
+		parsedData.args.push_back(identifier);
 
 		std::string expression = commandArgs.substr(eqPos + 1);
 		Trim(expression);
@@ -170,7 +185,7 @@ CommandData ParseCommand(const std::string& line)
 
 		if (commandStr == command::LET)
 		{
-			data.args.push_back(expression);
+			parsedData.args.push_back(expression);
 		}
 		else
 		{
@@ -179,9 +194,9 @@ CommandData ParseCommand(const std::string& line)
 
 			if (!op.has_value())
 			{
-				data.args.push_back(expression);
-				data.args.push_back("");
-				data.operation = std::nullopt;
+				parsedData.args.push_back(expression);
+				parsedData.args.push_back("");
+				parsedData.operation = std::nullopt;
 			}
 			else
 			{
@@ -195,15 +210,15 @@ CommandData ParseCommand(const std::string& line)
 					throw std::invalid_argument("Invalid function expression: operands cannot be empty");
 				}
 
-				data.args.push_back(operand1);
-				data.args.push_back(operand2);
-				data.operation = op;
+				parsedData.args.push_back(operand1);
+				parsedData.args.push_back(operand2);
+				parsedData.operation = op;
 			}
 		}
 	}
-	return data;
+	return parsedData;
 }
-//лямбда на аргументы. подаем арги и выполняем аргумент. парсинг сразу в команду +
+	//лямбда на аргументы. подаем арги и выполняем аргумент. парсинг сразу в команду +
 //std::function CreatePrintVarsCommand() {
 //	return [](std::vector<std::string>) {
 //
