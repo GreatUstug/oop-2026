@@ -1,0 +1,74 @@
+classDiagram
+    class CPoint {
+        +double x
+        +double y
+    }
+
+    class IShape {
+        <<interface>>
+        +GetArea() double
+        +GetPerimeter() double
+        +ToString() string
+        +GetOutlineColor() uint32_t
+    }
+
+    class ISolidShape {
+        <<interface>>
+        +GetFillColor() uint32_t
+    }
+
+    class CLineSegment {
+        +GetArea() double
+        +GetPerimeter() double
+        +ToString() string
+        +GetOutlineColor() uint32_t
+        +GetStartPoint() CPoint
+        +GetEndPoint() CPoint
+    }
+
+    class CTriangle {
+        +GetArea() double
+        +GetPerimeter() double
+        +ToString() string
+        +GetOutlineColor() uint32_t
+        +GetFillColor() uint32_t
+        +GetVertex1() CPoint
+        +GetVertex2() CPoint
+        +GetVertex3() CPoint
+    }
+
+    class CRectangle {
+        +GetArea() double
+        +GetPerimeter() double
+        +ToString() string
+        +GetOutlineColor() uint32_t
+        +GetFillColor() uint32_t
+        +GetLeftTop() CPoint
+        +GetRightBottom() CPoint
+        +GetWidth() double
+        +GetHeight() double
+    }
+
+    class CCircle {
+        +GetArea() double
+        +GetPerimeter() double
+        +ToString() string
+        +GetOutlineColor() uint32_t
+        +GetFillColor() uint32_t
+        +GetCenter() CPoint
+        +GetRadius() double
+    }
+
+    IShape <|-- CLineSegment : implements
+    IShape <|-- CTriangle : implements
+    IShape <|-- CRectangle : implements
+    IShape <|-- CCircle : implements
+    
+    ISolidShape <|-- CTriangle : implements
+    ISolidShape <|-- CRectangle : implements
+    ISolidShape <|-- CCircle : implements
+    
+    CLineSegment --> CPoint : uses
+    CTriangle --> CPoint : uses
+    CRectangle --> CPoint : uses
+    CCircle --> CPoint : uses
