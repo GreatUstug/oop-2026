@@ -14,19 +14,19 @@ public:
 	void Var(const std::string& name);
 	void Let(const std::string& name, const std::string& value);
 	void Fn(const std::string& name, const std::string& operand1,
-		const std::string& operand2 = "", char operation = operators::NONE);
+		const std::string& operand2 = "", std::optional<char> operation = std::nullopt);
 	void Print(const std::string& name) const;
 	void PrintVars() const;
 	void PrintFns() const;
-	const int OUTPUT_PRECISION = 2;
 private:
+	static constexpr int m_OUTPUT_PRECISION = 2;
 	void ValidateIdentifier(const std::string& name) const;
 	double TryParseNumber(const std::string& str) const;
 	bool IsIdentifierExists(const std::string& nameIdent) const;
 	bool IsFunctionExists(const std::string& nameFunc) const;
 	double EvaluateFunction(const std::string& name) const;
 	std::optional<double> TryGetCachedValue(const std::string& id) const;
-	double CalculateResult(double val1, char operation, double val2) const;
+	double CalculateResult(double val1, std::optional<char> operation, double val2) const;
 	void ClearCache();
 	std::map<std::string, double> m_variables;
 	std::map<std::string, FunctionDefinition> m_functions;

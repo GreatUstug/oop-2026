@@ -1,11 +1,12 @@
 #pragma once
 #include <string>
+#include <optional>
 
 struct FunctionDefinition
 {
 	std::string operand1;
 	std::string operand2;
-	char operation;
+	std::optional<char> operation;
 	bool isBinary = false;
 };
 // нейминг namespace
@@ -16,6 +17,5 @@ namespace operators
 	constexpr char MUL = '*';
 	constexpr char DIV = '/';
 	constexpr char EQUAL = '=';
-	constexpr char NONE = '\0';
 	//заглушка вместо = нуль терминат, например
 }

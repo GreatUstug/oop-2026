@@ -11,13 +11,13 @@
 
 namespace command
 {
-	const std::string VAR = Var;
-	const std::string LET = Let;
-	const std::string FN = Fn;
-	const std::string PRINT = Print;
-	const std::string PRINT_VARS = PrintVars;
-	const std::string PRINT_FNS = PrintFns;
-	const std::string UNKNOWN = Unknown;
+	const std::string VAR = "var";
+	const std::string LET = "let";
+	const std::string FN = "fn";
+	const std::string PRINT = "print";
+	const std::string PRINT_VARS = "printvars";
+	const std::string PRINT_FNS = "printfns";
+	const std::string UNKNOWN = "unknown";
 };
 
 // std::optional operation +
@@ -26,16 +26,16 @@ struct CommandData
 {
 	std::string commandName;
 	std::vector<std::string> args;
-	std::optional<char> operation = operators::EQUAL;
+	std::optional<char> operation = std::nullopt;
 };
 
 using CommandHandler = std::function<void(Calculator&, const std::vector<std::string>&, std::optional<char>)>;
 using Handlers = std::unordered_map<std::string, CommandHandler>;
 
-std::unordered_map<std::string, CommandHandler> InitCalculatorCommandHandlers();
+Handlers InitCalculatorCommandHandlers();
 CommandData ParseCommand(const std::string& line);
 void Trim(std::string& str);
-char FindOperation(const std::string& expr, size_t& opPos);
+std::optional<char> FindOperation(const std::string& expr, size_t& opPos);
 void ExecuteCommand(Calculator& calculator, const CommandData& data, const Handlers& handlers);
 
 void CalculatorCommandsHandler(Calculator& calculator)
@@ -64,34 +64,47 @@ std::unordered_map<std::string, CommandHandler> InitCalculatorCommandHandlers()
 {
 	std::unordered_map<std::string, CommandHandler> handlers;
 
-	handlers["var"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
+	handlers[command::VAR] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) 
+	{
 		if (args.empty())
+		{
 			throw std::invalid_argument("Var requires identifier");
+		}
 		calc.Var(args[0]);
 	};
 
-	handlers["let"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
+	handlers[command::LET] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) 
+	{
 		if (args.size() < 2)
+		{
 			throw std::invalid_argument("Let requires name and value");
+		}
 		calc.Let(args[0], args[1]);
 	};
 
-	handlers["fn"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char> op) {
+	handlers[command::FN] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char> op) 
+	{
 		if (args.size() < 2)
+		{
 			throw std::invalid_argument("Fn requires name and expression");
+		}
 
 		if (args.size() == 2)
 		{
-			calc.Fn(args[0], args[1], "", operators::NONE);
+			calc.Fn(args[0], args[1], "", std::nullopt);
 		}
-		else if (args.size() >= 3)
+		else if (args.size() == 3)
 		{
-			char operation = op.value_or(operators::NONE);
-			calc.Fn(args[0], args[1], args[2], operation);
+			calc.Fn(args[0], args[1], args[2], op);
+		}
+		else
+		{
+			throw std::invalid_argument("Invalid count of arguments for function FN");
 		}
 	};
 
-	handlers["print"] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
+	handlers[command::PRINT] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) 
+	{
 		if (args.empty())
 		{
 			throw std::invalid_argument("Print requires identifier");
@@ -99,11 +112,12 @@ std::unordered_map<std::string, CommandHandler> InitCalculatorCommandHandlers()
 		calc.Print(args[0]);
 	};
 
-	handlers["printvars"] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
+	handlers[command::PRINT_VARS] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) 
+	{
 		calc.PrintVars();
 	};
 
-	handlers["printfns"] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
+	handlers[command::PRINT_FNS] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
 		calc.PrintFns();
 	};
 
@@ -117,7 +131,9 @@ CommandData ParseCommand(const std::string& line)
 	std::string commandStr, commandArgs;
 
 	if (ss >> commandStr)
+	{
 		std::getline(ss, commandArgs);
+	}
 
 	Trim(commandArgs);
 
@@ -159,9 +175,9 @@ CommandData ParseCommand(const std::string& line)
 		else
 		{
 			size_t opPos = std::string::npos;
-			char op = FindOperation(expression, opPos);
+			std::optional<char> op = FindOperation(expression, opPos);
 
-			if (opPos == std::string::npos)
+			if (!op.has_value())
 			{
 				data.args.push_back(expression);
 				data.args.push_back("");
@@ -175,7 +191,9 @@ CommandData ParseCommand(const std::string& line)
 				Trim(operand2);
 
 				if (operand1.empty() || operand2.empty())
+				{
 					throw std::invalid_argument("Invalid function expression: operands cannot be empty");
+				}
 
 				data.args.push_back(operand1);
 				data.args.push_back(operand2);
@@ -204,22 +222,7 @@ void Trim(std::string& str)
 	str = str.substr(start, end - start + 1);
 }
 
-Command StringToCommand(const std::string& str)
-{
-	static const std::unordered_map<std::string, Command> CMD_MAP = {
-		{ "var", Command::Var },
-		{ "let", Command::Let },
-		{ "fn", Command::Fn },
-		{ "print", Command::Print },
-		{ "printvars", Command::PrintVars },
-		{ "printfns", Command::PrintFns }
-	};
-
-	auto it = CMD_MAP.find(str);
-	return it != CMD_MAP.end() ? it->second : Command::Unknown;
-}
-
-static char FindOperation(const std::string& expr, size_t& opPos)
+std::optional<char> FindOperation(const std::string& expr, size_t& opPos)
 {
 	for (char op : { operators::ADD, operators::SUB, operators::MUL, operators::DIV })
 	{
@@ -231,15 +234,15 @@ static char FindOperation(const std::string& expr, size_t& opPos)
 		}
 	}
 	opPos = std::string::npos;
-	return operators::EQUAL;
+	return std::nullopt;
 }
 
 void ExecuteCommand(Calculator& calculator, const CommandData& data, const Handlers& handlers)
 {
 	auto handlersIt = handlers.find(data.commandName);
-	if (handlersIt = handlers.end())
+	if (handlersIt == handlers.end())
 	{
 		throw std::invalid_argument("Unknown command: " + data.commandName);
 	}
-
+	handlersIt->second(calculator, data.args, data.operation);
 }

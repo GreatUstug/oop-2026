@@ -93,7 +93,7 @@ void Calculator::Let(const std::string& name, const std::string& value)
 }
 
 void Calculator::Fn(const std::string& name, const std::string& operand1,
-	const std::string& operand2, char operation)
+	const std::string& operand2, std::optional<char> operation)
 {
 	ValidateIdentifier(name);
 	if (IsIdentifierExists(name) || IsFunctionExists(name))
@@ -104,7 +104,7 @@ void Calculator::Fn(const std::string& name, const std::string& operand1,
 	fn.operand1 = operand1;
 	fn.operand2 = operand2;
 	fn.operation = operation;
-	fn.isBinary = (operation != operators::EQUAL);
+	fn.isBinary = (operation != std::nullopt);
 	m_functions[name] = fn;
 }
 
@@ -113,7 +113,7 @@ void Calculator::Print(const std::string& name) const
 	auto itVariable = m_variables.find(name);
 	if (itVariable != m_variables.end())
 	{
-		std::cout << std::fixed << std::setprecision(OUTPUT_PRECISION);
+		std::cout << std::fixed << std::setprecision(m_OUTPUT_PRECISION);
 		std::cout << name << ':' << itVariable->second << std::endl;
 		return;
 	}
@@ -122,7 +122,7 @@ void Calculator::Print(const std::string& name) const
 
 void Calculator::PrintVars() const
 {
-	std::cout << std::fixed << std::setprecision(OUTPUT_PRECISION);
+	std::cout << std::fixed << std::setprecision(m_OUTPUT_PRECISION);
 	for (const auto& variable : m_variables)
 	{
 		std::cout << variable.first << ':' << variable.second << std::endl;
@@ -131,7 +131,7 @@ void Calculator::PrintVars() const
 
 void Calculator::PrintFns() const
 {
-	std::cout << std::fixed << std::setprecision(OUTPUT_PRECISION);
+	std::cout << std::fixed << std::setprecision(m_OUTPUT_PRECISION);
 	for (const auto& fn : m_functions)
 	{
 		double value = EvaluateFunction(fn.first);
@@ -199,14 +199,19 @@ double Calculator::EvaluateFunction(const std::string& targetName) const
 	return m_cache.at(targetName).value();
 }
 
-double Calculator::CalculateResult(double val1, char operation, double val2) const
+double Calculator::CalculateResult(double val1, std::optional<char> operation, double val2) const
 {
 	if (std::isnan(val1) || std::isnan(val2))
 	{
 		return NAN;
 	}
 
-	switch (operation)
+	if (!operation.has_value())
+	{
+		return val1; // унарная функция - возвращаем первый операнд
+	}
+
+	switch (operation.value())
 	{
 	case operators::ADD:
 		return val1 + val2;
