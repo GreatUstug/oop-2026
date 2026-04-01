@@ -1,0 +1,218 @@
+#include <iostream>
+#include <string>
+#include <sstream>
+#include <memory>
+#include <vector>
+#include <functional>
+#include <unordered_map>
+#include "./IShape.h"
+#include "./CPoint.h"
+#include "./CLineSegment.h"
+#include "./CRectangle.h"
+#include "./CCircle.h"
+#include "./CTriangle.h"
+#include "./ISolidShape.h"
+#include "./ShapesHandler.h"
+
+namespace shapes 
+{
+	const std::string LINE = "line";
+	const std::string CIRCLE = "circle";
+	const std::string RECTANGLE = "rectangle";
+	const std::string TRIANGLE = "triangle";
+}
+
+struct ShapeData
+{
+	std::string shapeName;
+	std::vector<std::string> args;
+};
+
+using ShapeHandler = std::function<std::unique_ptr<IShape>(const std::vector<std::string>&)>;
+using Handlers = std::unordered_map<std::string, ShapeHandler>;
+
+std::unique_ptr<IShape> ReadShape(const std::string& line, const Handlers& handlers);
+ShapeData ParseShapeCommand(const std::string& line);
+double ParseDouble(const std::string& str);
+uint32_t ParseColor(const std::string& colorStr);
+
+
+void ShapesHandler() 
+{
+	Handlers handlers = InitShapeHandlers();
+	std::string line;
+	std::vector<std::unique_ptr<IShape>> shapes;
+	while (std::getline(std::cin, line))
+	{
+		try
+		{
+			auto shape = ReadShape(line);
+			shapes.push_back(shape);
+		}
+		catch (const std::exception& error)
+		{
+			std::cout << error.what() << std::endl;
+		}
+	}
+}
+
+Handlers InitShapeHandlers()
+{
+	Handlers handlers;
+
+	handlers[shapes::RECTANGLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+		if (args.size() != 7)
+		{
+			throw std::invalid_argument("Rectangle requires: x y width height outlineColor fillColor");
+		}
+
+		double x = ParseDouble(args[0]);
+		double y = ParseDouble(args[1]);
+		double width = ParseDouble(args[2]);
+		double height = ParseDouble(args[3]);
+
+		if (width <= 0 || height <= 0)
+		{
+			throw std::invalid_argument("Rectangle width and height must be positive");
+		}
+
+		uint32_t outlineColor = ParseColor(args[4]);
+		uint32_t fillColor = ParseColor(args[5]);
+
+		CPoint leftTop(x, y);
+		CPoint rightBottom(x + width, y - height);
+
+		return std::make_unique<CRectangle>(leftTop, rightBottom, outlineColor, fillColor);
+	};
+
+	handlers[shapes::TRIANGLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+		if (args.size() != 9)
+		{
+			throw std::invalid_argument("Triangle requires: x1 y1 x2 y2 x3 y3 outlineColor fillColor");
+		}
+
+		double x1 = ParseDouble(args[0]);
+		double y1 = ParseDouble(args[1]);
+		double x2 = ParseDouble(args[2]);
+		double y2 = ParseDouble(args[3]);
+		double x3 = ParseDouble(args[4]);
+		double y3 = ParseDouble(args[5]);
+
+		uint32_t outlineColor = ParseColor(args[6]);
+		uint32_t fillColor = ParseColor(args[7]);
+
+		return std::make_unique<CTriangle>(
+			CPoint(x1, y1), CPoint(x2, y2), CPoint(x3, y3),
+			outlineColor, fillColor);
+	};
+
+	handlers[shapes::CIRCLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+		if (args.size() != 5)
+		{
+			throw std::invalid_argument("Circle requires: x y radius outlineColor fillColor");
+		}
+
+		double x = ParseDouble(args[0]);
+		double y = ParseDouble(args[1]);
+		double radius = ParseDouble(args[2]);
+
+		if (radius <= 0)
+		{
+			throw std::invalid_argument("Circle radius must be positive");
+		}
+
+		uint32_t outlineColor = ParseColor(args[3]);
+		uint32_t fillColor = ParseColor(args[4]);
+
+		return std::make_unique<CCircle>(CPoint(x, y), radius, outlineColor, fillColor);
+	};
+
+	handlers[shapes::CIRCLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+		if (args.size() != 5)
+		{
+			throw std::invalid_argument("Line requires: x1 y1 x2 y2 outlineColor");
+		}
+
+		double x1 = ParseDouble(args[0]);
+		double y1 = ParseDouble(args[1]);
+		double x2 = ParseDouble(args[2]);
+		double y2 = ParseDouble(args[3]);
+
+		uint32_t outlineColor = ParseColor(args[4]);
+
+		return std::make_unique<CLineSegment>(
+			CPoint(x1, y1), CPoint(x2, y2), outlineColor);
+	};
+
+	return handlers;
+}
+
+double ParseDouble(const std::string& str)
+{
+	try
+	{
+		double value = std::stod(str);
+		return value;
+	}
+	catch (const std::invalid_argument&)
+	{
+		throw std::invalid_argument("Invalid number: " + str);
+	}
+}
+
+static uint32_t ParseColor(const std::string& colorStr)
+{
+	if (colorStr.empty() || colorStr.size() != 6)
+	{
+		throw std::invalid_argument("Invalid color format: " + colorStr);
+	}
+
+	for (char c : colorStr)
+	{
+		if (!std::isxdigit(c))
+		{
+			throw std::invalid_argument("Invalid hex character in color: " + colorStr);
+		}
+	}
+
+	uint32_t color;
+	std::istringstream iss(colorStr);
+	iss >> std::hex >> color;
+	return color;
+}
+
+std::unique_ptr<IShape> ReadShape(const std::string& line, const Handlers& handlers)
+{
+	ShapeData shape = ParseShapeCommand(line);
+
+	auto it = handlers.find(shape.shapeName);
+	if (it == handlers.end())
+	{
+		throw std::invalid_argument("Unknown shape: " + shape.shapeName);
+	}
+
+	return it->second(shape.args);
+}
+
+ShapeData ParseShapeCommand(const std::string& line)
+{
+	std::istringstream iss(line);
+	std::string shapeName;
+	iss >> shapeName;
+
+	if (shapeName.empty())
+	{
+		throw std::invalid_argument("Empty command");
+	}
+
+	ShapeData data;
+	data.shapeName = shapeName;
+
+	std::string arg;
+	while (iss >> arg)
+	{
+		data.args.push_back(arg);
+	}
+
+	return data;
+}
