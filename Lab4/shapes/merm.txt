@@ -35,6 +35,7 @@ classDiagram
         +GetVertex1() CPoint
         +GetVertex2() CPoint
         +GetVertex3() CPoint
+	-Distance(const CPoint& p1, const CPoint& p2) double
     }
 
     class CRectangle {

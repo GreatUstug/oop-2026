@@ -1,3 +1,4 @@
+#include <numbers>
 #include "CCircle.h"
 
 uint32_t CCircle::GetOutlineColor() const 
@@ -18,4 +19,14 @@ CPoint CCircle::GetCenter() const
 double CCircle::GetRadius() const 
 {
 	return m_radius;
+};
+
+double CCircle::GetArea() const 
+{
+	return std::numbers::pi * m_radius * m_radius;
+};
+
+double CCircle::GetPerimeter() const 
+{
+	return 2 * std::numbers::pi * m_radius;
 };

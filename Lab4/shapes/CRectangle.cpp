@@ -20,11 +20,23 @@ CPoint CRectangle::GetRightBottom() const
 {
 	return m_rightBottom;
 };
+
 double CRectangle::GetWidth() const 
 {
 	return m_rightBottom.x - m_leftTop.x;
 };
+
 double CRectangle::GetHeight() const 
 {
 	return m_leftTop.y - m_rightBottom.y;
+};
+
+double CRectangle::GetArea() const 
+{
+	return GetWidth() * GetHeight();
+};
+
+double CRectangle::GetPerimeter() const 
+{
+	return 2 * (GetWidth() + GetHeight());
 };

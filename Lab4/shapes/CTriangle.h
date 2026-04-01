@@ -24,6 +24,7 @@ public:
 	CPoint GetVertex3() const;
 
 private:
+	static double Distance(const CPoint& p1, const CPoint& p2);
 	CPoint m_v1;
 	CPoint m_v2;
 	CPoint m_v3;
