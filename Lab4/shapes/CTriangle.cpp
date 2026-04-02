@@ -1,5 +1,15 @@
 #include <cmath>
+#include <format>
 #include "CTriangle.h"
+
+CTriangle::CTriangle(CPoint v1, CPoint v2, CPoint v3, uint32_t outlineColor, uint32_t fillColor)
+	: m_v1(std::move(v1))
+	, m_v2(std::move(v2))
+	, m_v3(std::move(v3))
+	, m_outlineColor(outlineColor)
+	, m_fillColor(fillColor)
+{
+}
 
 uint32_t CTriangle::GetOutlineColor() const 
 {
@@ -49,4 +59,16 @@ double CTriangle::GetArea() const
 
 	double s = GetPerimeter() / 2;
 	return std::sqrt(s * (s - side1) * (s - side2) * (s - side3));
+}
+
+std::string CTriangle::ToString() const
+{
+	return std::format("Triangle: v1=({}, {}), v2=({}, {}), v3=({}, {}), area={:.2f}, perimeter={:.2f}, outlineColor=#{:06x}, fillColor=#{:06x}",
+		m_v1.x, m_v1.y,
+		m_v2.x, m_v2.y,
+		m_v3.x, m_v3.y,
+		GetArea(),
+		GetPerimeter(),
+		m_outlineColor,
+		m_fillColor);
 }

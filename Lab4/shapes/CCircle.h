@@ -5,14 +5,7 @@
 class CCircle : public ISolidShape
 {
 public:
-	CCircle(CPoint center, double radius, uint32_t outlineColor, uint32_t fillColor)
-		: m_center(std::move(center))
-		, m_radius(radius)
-		, m_outlineColor(outlineColor)
-		, m_fillColor(fillColor)
-	{
-	}
-
+	CCircle(CPoint center, double radius, uint32_t outlineColor, uint32_t fillColor);
 	double GetArea() const override;
 	double GetPerimeter() const override;
 	std::string ToString() const override;

@@ -4,13 +4,7 @@
 class CLineSegment : public IShape
 {
 public:
-	CLineSegment(CPoint start, CPoint end, uint32_t outlineColor)
-		: m_start(std::move(start))
-		, m_end(std::move(end))
-		, m_outlineColor(outlineColor)
-	{
-	}
-
+	CLineSegment(CPoint start, CPoint end, uint32_t outlineColor);
 	double GetArea() const override;
 	double GetPerimeter() const override;
 	std::string ToString() const override;

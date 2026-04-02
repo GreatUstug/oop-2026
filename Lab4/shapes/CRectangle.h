@@ -4,14 +4,7 @@
 class CRectangle : public ISolidShape
 {
 public:
-	CRectangle(CPoint leftTop, CPoint rightBottom, uint32_t outlineColor, uint32_t fillColor)
-		: m_leftTop(std::move(leftTop))
-		, m_rightBottom(std::move(rightBottom))
-		, m_outlineColor(outlineColor)
-		, m_fillColor(fillColor)
-	{
-	}
-
+	CRectangle(CPoint leftTop, CPoint rightBottom, uint32_t outlineColor, uint32_t fillColor);
 	double GetArea() const override;
 	double GetPerimeter() const override;
 	std::string ToString() const override;

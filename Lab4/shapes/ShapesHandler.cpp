@@ -30,23 +30,26 @@ struct ShapeData
 
 using ShapeHandler = std::function<std::unique_ptr<IShape>(const std::vector<std::string>&)>;
 using Handlers = std::unordered_map<std::string, ShapeHandler>;
+using Shapes = std::vector<std::unique_ptr<IShape>>;
 
+Handlers InitShapeHandlers();
 std::unique_ptr<IShape> ReadShape(const std::string& line, const Handlers& handlers);
 ShapeData ParseShapeCommand(const std::string& line);
 double ParseDouble(const std::string& str);
 uint32_t ParseColor(const std::string& colorStr);
-
+void PrintResults(const Shapes& shapes);
 
 void ShapesHandler() 
 {
 	Handlers handlers = InitShapeHandlers();
+	Shapes shapes;
 	std::string line;
-	std::vector<std::unique_ptr<IShape>> shapes;
+	
 	while (std::getline(std::cin, line))
 	{
 		try
 		{
-			auto shape = ReadShape(line);
+			auto shape = ReadShape(line, handlers);
 			shapes.push_back(shape);
 		}
 		catch (const std::exception& error)
@@ -54,6 +57,7 @@ void ShapesHandler()
 			std::cout << error.what() << std::endl;
 		}
 	}
+	PrintResults(shapes);
 }
 
 Handlers InitShapeHandlers()
@@ -156,7 +160,7 @@ double ParseDouble(const std::string& str)
 	}
 	catch (const std::invalid_argument&)
 	{
-		throw std::invalid_argument("Invalid number: " + str);
+		throw std::invalid_argument("Invalid argument: " + str);
 	}
 }
 
@@ -215,4 +219,31 @@ ShapeData ParseShapeCommand(const std::string& line)
 	}
 
 	return data;
+}
+
+void PrintResults(const Shapes& shapes) 
+{
+	if (shapes.empty())
+	{
+		std::cout << "No shapes. Max Area and Min Perimetr are undefined";
+		return;
+	}
+	PrintMaxArea(shapes);
+	PrintMinPerimetr(shapes);
+}
+
+void PrintMaxArea(const Shapes& shapes) 
+{
+	auto maxAreaIt = std::max_element(shapes.begin(), shapes.end(),
+		[](const auto& a, const auto& b) {
+			return a->GetArea() < b->GetArea();
+		});
+}
+
+void PrintMinPerimetr(const Shapes& shapes) 
+{
+	auto minPerimeterIt = std::min_element(shapes.begin(), shapes.end(),
+		[](const auto& a, const auto& b) {
+			return a->GetPerimeter() < b->GetPerimeter();
+		});
 }

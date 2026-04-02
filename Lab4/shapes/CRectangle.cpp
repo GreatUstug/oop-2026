@@ -1,4 +1,13 @@
+#include <format>
 #include "./CRectangle.h"
+
+CRectangle::CRectangle(CPoint leftTop, CPoint rightBottom, uint32_t outlineColor, uint32_t fillColor)
+	: m_leftTop(std::move(leftTop))
+	, m_rightBottom(std::move(rightBottom))
+	, m_outlineColor(outlineColor)
+	, m_fillColor(fillColor)
+{
+}
 
 uint32_t CRectangle::GetOutlineColor() const 
 {
@@ -40,3 +49,16 @@ double CRectangle::GetPerimeter() const
 {
 	return 2 * (GetWidth() + GetHeight());
 };
+
+std::string CRectangle::ToString() const
+{
+	return std::format("Rectangle: leftTop=({}, {}), rightBottom=({}, {}), width={:.2f}, height={:.2f}, area={:.2f}, perimeter={:.2f}, outlineColor=#{:06x}, fillColor=#{:06x}",
+		m_leftTop.x, m_leftTop.y,
+		m_rightBottom.x, m_rightBottom.y,
+		GetWidth(),
+		GetHeight(),
+		GetArea(),
+		GetPerimeter(),
+		m_outlineColor,
+		m_fillColor);
+}

@@ -1,5 +1,14 @@
 #include <numbers>
+#include <format>
 #include "CCircle.h"
+
+CCircle::CCircle(CPoint center, double radius, uint32_t outlineColor, uint32_t fillColor)
+	: m_center(std::move(center))
+	, m_radius(radius)
+	, m_outlineColor(outlineColor)
+	, m_fillColor(fillColor)
+{
+}
 
 uint32_t CCircle::GetOutlineColor() const 
 {
@@ -30,3 +39,15 @@ double CCircle::GetPerimeter() const
 {
 	return 2 * std::numbers::pi * m_radius;
 };
+
+std::string CCircle::ToString() const
+{
+	return std::format("Circle: center=({}, {}), radius={:.2f}, area={:.2f}, perimeter={:.2f}, outlineColor=#{:06x}, fillColor=#{:06x}",
+		m_center.x,
+		m_center.y,
+		m_radius,
+		GetArea(),
+		GetPerimeter(),
+		m_outlineColor,
+		m_fillColor);
+}
