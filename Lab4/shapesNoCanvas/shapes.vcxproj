@@ -24,6 +24,7 @@
     <ProjectGuid>{24a50302-2e97-494e-992a-52e5e862cacc}</ProjectGuid>
     <RootNamespace>shapes</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>shapesNoCanvas</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -127,7 +128,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="CCanvas.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Objects\CCircle.cpp" />
     <ClCompile Include="Objects\CLineSegment.cpp" />
@@ -136,8 +136,6 @@
     <ClCompile Include="ShapesHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CCanvas.h" />
-    <ClInclude Include="ICanvas.h" />
     <ClInclude Include="ICanvasDrawable.h" />
     <ClInclude Include="Objects\CCircle.h" />
     <ClInclude Include="Objects\CLineSegment.h" />

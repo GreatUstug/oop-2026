@@ -1,7 +1,6 @@
 #pragma once
 #include "./ISolidShape.h"
 #include "./CPoint.h"
-#include "../ICanvas.h"
 
 class CTriangle : public ISolidShape
 {
@@ -15,7 +14,6 @@ public:
 	CPoint GetVertex1() const;
 	CPoint GetVertex2() const;
 	CPoint GetVertex3() const;
-	void Draw(ICanvas& canvas) const override;
 
 private:
 	static double Distance(const CPoint& p1, const CPoint& p2);

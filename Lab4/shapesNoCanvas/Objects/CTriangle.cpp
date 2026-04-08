@@ -72,14 +72,3 @@ std::string CTriangle::ToString() const
 		m_outlineColor,
 		m_fillColor);
 }
-
-void CTriangle::Draw(ICanvas& canvas) const
-{
-	// Контур
-	canvas.DrawLine(m_v1, m_v2, m_outlineColor);
-	canvas.DrawLine(m_v2, m_v3, m_outlineColor);
-	canvas.DrawLine(m_v3, m_v1, m_outlineColor);
-
-	// Заливка
-	canvas.FillPolygon({ m_v1, m_v2, m_v3 }, m_fillColor);
-}
