@@ -1,5 +1,6 @@
 ﻿// ShapesTests.cpp
 #include <gtest/gtest.h>
+#include <gmock/gmock.h>
 #include <cmath>
 #include <string>
 #include <memory>
@@ -15,6 +16,8 @@
 #include "../../shapes/Objects/CCircle.h"
 #include "../../shapes/Objects/CTriangle.h"
 #include "../../shapes/Objects/IShape.h"
+#include "../../shapes/ICanvas.h"
+#include "./MockCanvas.h"
 
 // ============================================================================
 // Вспомогательная функция для проверки наличия подстроки (замена HasSubstr)
@@ -220,6 +223,10 @@ TEST(EdgeCasesTest, ZeroAreaTriangle) {
     // Вырожденный треугольник (точки на одной линии)
     CTriangle tri(CPoint(0, 0), CPoint(1, 1), CPoint(2, 2), 0, 0);
     EXPECT_NEAR(tri.GetArea(), 0.0, 1e-9);
+}
+
+TEST(ICanvasTest, InterfaceExists) {
+    SUCCEED() << "ICanvas interface should exist";
 }
 
 // Main функция для запуска

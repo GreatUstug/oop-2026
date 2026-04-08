@@ -6,6 +6,7 @@
 #include "./Objects/CTriangle.h"
 #include "./Objects/IShape.h"
 #include "./Objects/ISolidShape.h"
+#include "./CCanvas.h"
 #include <functional>
 #include <iostream>
 #include <memory>
@@ -45,6 +46,7 @@ void PrintResults(const Shapes& shapes);
 void PrintMaxAreaShape(const Shapes& shapes);
 void PrintMinPerimeterShape(const Shapes& shapes);
 void PrintShapeInfo(const IShape* shape, const std::string& title);
+void DrawAllShapes(const Shapes& shapes, ICanvas& canvas);
 
 void ShapesHandler()
 {
@@ -64,6 +66,17 @@ void ShapesHandler()
 			std::cout << error.what() << std::endl;
 		}
 	}
+	if (shapes.empty())
+	{
+		std::cerr << "No shapes to draw" << std::endl;
+		return;
+	}
+
+	// Создаем канвас и рисуем
+	CCanvas canvas(800, 600, "Geometric Shapes");
+	DrawAllShapes(shapes, canvas);
+	canvas.Display();
+	canvas.WaitForClose();
 	PrintResults(shapes);
 }
 
@@ -287,4 +300,12 @@ void PrintShapeInfo(const IShape* shape, const std::string& title)
 
 	std::cout << "\n" << title << ":" << std::endl;
 	std::cout << shape->ToString() << std::endl;
+}
+
+void DrawAllShapes(const Shapes& shapes, ICanvas& canvas)
+{
+	for (const auto& shape : shapes)
+	{
+		shape->Draw(canvas);
+	}
 }

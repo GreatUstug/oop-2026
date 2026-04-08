@@ -100,14 +100,16 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="MockCanvas.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\shapes\CCircle.cpp" />
-    <ClCompile Include="..\..\shapes\CLineSegment.cpp" />
-    <ClCompile Include="..\..\shapes\CRectangle.cpp" />
-    <ClCompile Include="..\..\shapes\CTriangle.cpp" />
+    <ClCompile Include="..\..\shapes\Objects\CCircle.cpp" />
+    <ClCompile Include="..\..\shapes\Objects\CLineSegment.cpp" />
+    <ClCompile Include="..\..\shapes\Objects\CRectangle.cpp" />
+    <ClCompile Include="..\..\shapes\Objects\CTriangle.cpp" />
     <ClCompile Include="..\..\shapes\ShapesHandler.cpp" />
+    <ClCompile Include="MockCanvas.cpp" />
     <ClCompile Include="test.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

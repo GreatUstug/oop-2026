@@ -51,3 +51,9 @@ std::string CCircle::ToString() const
 		m_outlineColor,
 		m_fillColor);
 }
+
+void CCircle::Draw(ICanvas& canvas) const
+{
+	canvas.FillCircle(m_center, m_radius, m_fillColor);
+	canvas.DrawCircle(m_center, m_radius, m_outlineColor);
+}
