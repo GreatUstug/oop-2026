@@ -1,6 +1,7 @@
 #pragma once
 #include "./ISolidShape.h"
 #include "./CPoint.h"
+#include "../ICanvas.h"
 class CRectangle : public ISolidShape
 {
 public:
@@ -14,6 +15,7 @@ public:
 	CPoint GetRightBottom() const;
 	double GetWidth() const;
 	double GetHeight() const;
+	void Draw(ICanvas& canvas) const;
 
 private:
 	CPoint m_leftTop;

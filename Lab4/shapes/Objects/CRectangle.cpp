@@ -1,4 +1,5 @@
 #include <format>
+#include <vector>
 #include "./CRectangle.h"
 
 CRectangle::CRectangle(CPoint leftTop, CPoint rightBottom, uint32_t outlineColor, uint32_t fillColor)
@@ -61,4 +62,22 @@ std::string CRectangle::ToString() const
 		GetPerimeter(),
 		m_outlineColor,
 		m_fillColor);
+}
+
+void CRectangle::Draw(ICanvas& canvas) const
+{
+	// Рисуем контур (4 линии)
+	canvas.DrawLine(m_leftTop, CPoint(m_rightBottom.x, m_leftTop.y), m_outlineColor);
+	canvas.DrawLine(CPoint(m_rightBottom.x, m_leftTop.y), m_rightBottom, m_outlineColor);
+	canvas.DrawLine(m_rightBottom, CPoint(m_leftTop.x, m_rightBottom.y), m_outlineColor);
+	canvas.DrawLine(CPoint(m_leftTop.x, m_rightBottom.y), m_leftTop, m_outlineColor);
+
+	// Заливка (полигон из 4 точек)
+	std::vector<CPoint> points = {
+		m_leftTop,
+		CPoint(m_rightBottom.x, m_leftTop.y),
+		m_rightBottom,
+		CPoint(m_leftTop.x, m_rightBottom.y)
+	};
+	canvas.FillPolygon(points, m_fillColor);
 }

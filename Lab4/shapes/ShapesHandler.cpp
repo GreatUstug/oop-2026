@@ -1,29 +1,25 @@
-#include <iostream>
-#include <string>
-#include <sstream>
-#include <memory>
-#include <vector>
-#include <functional>
-#include <unordered_map>
-#include "./Objects/IShape.h"
-#include "./Objects/CPoint.h"
-#include "./Objects/CLineSegment.h"
-#include "./Objects/CRectangle.h"
-#include "./Objects/CCircle.h"
-#include "./Objects/CTriangle.h"
-#include "./Objects/ISolidShape.h"
 #include "./ShapesHandler.h"
+#include "./Objects/CCircle.h"
+#include "./Objects/CLineSegment.h"
+#include "./Objects/CPoint.h"
+#include "./Objects/CRectangle.h"
+#include "./Objects/CTriangle.h"
+#include "./Objects/IShape.h"
+#include "./Objects/ISolidShape.h"
+#include <functional>
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
-
- // TODO: переделать способ обработки прямоугольника(опционально). 
- // код рабочий, но наверное стоит подавать потоки на ввод,
- // то есть прокинуть в каждую из функций ввода и вывода поток. опционально.
-namespace shapes 
+namespace shapes
 {
-	const std::string LINE = "line";
-	const std::string CIRCLE = "circle";
-	const std::string RECTANGLE = "rectangle";
-	const std::string TRIANGLE = "triangle";
+const std::string LINE = "line";
+const std::string CIRCLE = "circle";
+const std::string RECTANGLE = "rectangle";
+const std::string TRIANGLE = "triangle";
 }
 
 struct ShapeData
@@ -37,21 +33,25 @@ using Handlers = std::unordered_map<std::string, ShapeHandler>;
 using Shapes = std::vector<std::unique_ptr<IShape>>;
 
 Handlers InitShapeHandlers();
+ShapeHandler CreateLineHandler();
+ShapeHandler CreateCircleHandler();
+ShapeHandler CreateRectangleHandler();
+ShapeHandler CreateTriangleHandler();
 std::unique_ptr<IShape> ReadShape(const std::string& line, const Handlers& handlers);
 ShapeData ParseShapeCommand(const std::string& line);
 double ParseDouble(const std::string& str);
 uint32_t ParseColor(const std::string& colorStr);
 void PrintResults(const Shapes& shapes);
 void PrintMaxAreaShape(const Shapes& shapes);
-void PrintMinPerimetrShape(const Shapes& shapes);
+void PrintMinPerimeterShape(const Shapes& shapes);
 void PrintShapeInfo(const IShape* shape, const std::string& title);
 
-void ShapesHandler() 
+void ShapesHandler()
 {
 	Handlers handlers = InitShapeHandlers();
 	Shapes shapes;
 	std::string line;
-	
+
 	while (std::getline(std::cin, line))
 	{
 		try
@@ -69,64 +69,41 @@ void ShapesHandler()
 
 Handlers InitShapeHandlers()
 {
-	Handlers handlers;
-
-	// RECTANGLE: x y width height outlineColor fillColor
-	// Всего аргументов после имени фигуры: 6
-	handlers[shapes::RECTANGLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
-		if (args.size() != 6)
-		{
-			throw std::invalid_argument("Rectangle requires 6 args: x y width height outlineColor fillColor");
-		}
-		double x = ParseDouble(args[0]);
-		double y = ParseDouble(args[1]);
-		double width = ParseDouble(args[2]);
-		double height = ParseDouble(args[3]);
-
-		if (width <= 0 || height <= 0)
-		{
-			throw std::invalid_argument("Rectangle width and height must be positive");
-		}
-
-		uint32_t outlineColor = ParseColor(args[4]);
-		uint32_t fillColor = ParseColor(args[5]);
-
-		// Создаем две точки для конструктора CRectangle
-		CPoint leftTop(x, y);
-		CPoint rightBottom(x + width, y - height);
-
-		return std::make_unique<CRectangle>(leftTop, rightBottom, outlineColor, fillColor);
+	return {
+		{ shapes::LINE, CreateLineHandler() },
+		{ shapes::CIRCLE, CreateCircleHandler() },
+		{ shapes::RECTANGLE, CreateRectangleHandler() },
+		{ shapes::TRIANGLE, CreateTriangleHandler() }
 	};
+}
 
-	// TRIANGLE: x1 y1 x2 y2 x3 y3 outlineColor fillColor
-	// Всего аргументов после имени фигуры: 8
-	handlers[shapes::TRIANGLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
-		if (args.size() != 8)
+ShapeHandler CreateLineHandler()
+{
+	return [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+		if (args.size() != 5)
 		{
-			throw std::invalid_argument("Triangle requires 8 args: x1 y1 x2 y2 x3 y3 outlineColor fillColor");
+			throw std::invalid_argument("Line requires 5 args: x1 y1 x2 y2 outlineColor");
 		}
+
 		double x1 = ParseDouble(args[0]);
 		double y1 = ParseDouble(args[1]);
 		double x2 = ParseDouble(args[2]);
 		double y2 = ParseDouble(args[3]);
-		double x3 = ParseDouble(args[4]);
-		double y3 = ParseDouble(args[5]);
+		uint32_t outlineColor = ParseColor(args[4]);
 
-		uint32_t outlineColor = ParseColor(args[6]);
-		uint32_t fillColor = ParseColor(args[7]);
-
-		return std::make_unique<CTriangle>(
-			CPoint(x1, y1), CPoint(x2, y2), CPoint(x3, y3),
-			outlineColor, fillColor);
+		return std::make_unique<CLineSegment>(
+			CPoint(x1, y1), CPoint(x2, y2), outlineColor);
 	};
+}
 
-	// CIRCLE: x y radius outlineColor fillColor
-	// Всего аргументов после имени фигуры: 5
-	handlers[shapes::CIRCLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+ShapeHandler CreateCircleHandler()
+{
+	return [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
 		if (args.size() != 5)
 		{
 			throw std::invalid_argument("Circle requires 5 args: x y radius outlineColor fillColor");
 		}
+
 		double x = ParseDouble(args[0]);
 		double y = ParseDouble(args[1]);
 		double radius = ParseDouble(args[2]);
@@ -141,34 +118,65 @@ Handlers InitShapeHandlers()
 
 		return std::make_unique<CCircle>(CPoint(x, y), radius, outlineColor, fillColor);
 	};
+}
 
-	// LINE: x1 y1 x2 y2 outlineColor
-	// Всего аргументов после имени фигуры: 5
-	handlers[shapes::LINE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
-		if (args.size() != 5)
+ShapeHandler CreateRectangleHandler()
+{
+	return [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+		if (args.size() != 6)
 		{
-			throw std::invalid_argument("Line requires 5 args: x1 y1 x2 y2 outlineColor");
+			throw std::invalid_argument("Rectangle requires 6 args: x y width height outlineColor fillColor");
 		}
+
+		double x = ParseDouble(args[0]);
+		double y = ParseDouble(args[1]);
+		double width = ParseDouble(args[2]);
+		double height = ParseDouble(args[3]);
+
+		if (width <= 0 || height <= 0)
+		{
+			throw std::invalid_argument("Rectangle width and height must be positive");
+		}
+
+		uint32_t outlineColor = ParseColor(args[4]);
+		uint32_t fillColor = ParseColor(args[5]);
+
+		CPoint leftTop(x, y);
+		CPoint rightBottom(x + width, y - height);
+
+		return std::make_unique<CRectangle>(leftTop, rightBottom, outlineColor, fillColor);
+	};
+}
+
+ShapeHandler CreateTriangleHandler()
+{
+	return [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+		if (args.size() != 8)
+		{
+			throw std::invalid_argument("Triangle requires 8 args: x1 y1 x2 y2 x3 y3 outlineColor fillColor");
+		}
+
 		double x1 = ParseDouble(args[0]);
 		double y1 = ParseDouble(args[1]);
 		double x2 = ParseDouble(args[2]);
 		double y2 = ParseDouble(args[3]);
+		double x3 = ParseDouble(args[4]);
+		double y3 = ParseDouble(args[5]);
 
-		uint32_t outlineColor = ParseColor(args[4]);
+		uint32_t outlineColor = ParseColor(args[6]);
+		uint32_t fillColor = ParseColor(args[7]);
 
-		return std::make_unique<CLineSegment>(
-			CPoint(x1, y1), CPoint(x2, y2), outlineColor);
+		return std::make_unique<CTriangle>(
+			CPoint(x1, y1), CPoint(x2, y2), CPoint(x3, y3),
+			outlineColor, fillColor);
 	};
-
-	return handlers;
 }
 
 double ParseDouble(const std::string& str)
 {
 	try
 	{
-		double value = std::stod(str);
-		return value;
+		return std::stod(str);
 	}
 	catch (const std::invalid_argument&)
 	{
@@ -233,35 +241,37 @@ ShapeData ParseShapeCommand(const std::string& line)
 	return data;
 }
 
-void PrintResults(const Shapes& shapes) 
+void PrintResults(const Shapes& shapes)
 {
 	if (shapes.empty())
 	{
-		std::cout << "No shapes. Max Area and Min Perimetr are undefined";
+		std::cout << "No shapes. Max Area and Min Perimeter are undefined" << std::endl;
 		return;
 	}
 	PrintMaxAreaShape(shapes);
-	PrintMinPerimetrShape(shapes);
+	PrintMinPerimeterShape(shapes);
 }
 
-void PrintMaxAreaShape(const Shapes& shapes) 
+void PrintMaxAreaShape(const Shapes& shapes)
 {
 	auto maxAreaIt = std::max_element(shapes.begin(), shapes.end(),
 		[](const auto& a, const auto& b) {
 			return a->GetArea() < b->GetArea();
 		});
+
 	if (maxAreaIt != shapes.end())
 	{
 		PrintShapeInfo(maxAreaIt->get(), "Shape with MAXIMUM AREA");
 	}
 }
 
-void PrintMinPerimetrShape(const Shapes& shapes) 
+void PrintMinPerimeterShape(const Shapes& shapes)
 {
 	auto minPerimeterIt = std::min_element(shapes.begin(), shapes.end(),
 		[](const auto& a, const auto& b) {
 			return a->GetPerimeter() < b->GetPerimeter();
 		});
+
 	if (minPerimeterIt != shapes.end())
 	{
 		PrintShapeInfo(minPerimeterIt->get(), "Shape with MINIMUM PERIMETER");
