@@ -11,7 +11,6 @@ public:
 	uint32_t GetOutlineColor() const override;
 	CPoint GetStartPoint() const;
 	CPoint GetEndPoint() const;
-	virtual ~CLineSegment() = default;
 
 private:
 	CPoint m_start;
