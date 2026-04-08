@@ -3,12 +3,8 @@
 #include <sstream>
 #include "../Calculator.h"
 #include "../FunctionsTypes.h"
+#include "../CalculatorCommandsHandler.h"
 
-int main(int argc, char** argv)
-{
-	::testing::InitGoogleTest(&argc, argv);
-	return RUN_ALL_TESTS();
-}
 
 // var
 
@@ -608,4 +604,243 @@ TEST(LargeChainTest, CacheWorksWithLargeChain)
 	std::cout.rdbuf(old);
 	output = buffer.str();
 	EXPECT_NE(output.find(("f" + std::to_string(CHAIN_SIZE) + ":" + std::to_string(CHAIN_SIZE * 3) + ".00")), std::string::npos);
+}
+
+TEST(IntegrationTest, ComplexExpressionWithMultipleDependencies)
+{
+	Calculator calc;
+
+	calc.Let("a", "2");
+	calc.Let("b", "3");
+	calc.Let("c", "4");
+
+	calc.Fn("ab", "a", "b", operators::ADD);
+	calc.Fn("bc", "b", "c", operators::MUL);
+	calc.Fn("abc", "ab", "bc", operators::ADD);
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_NE(output.find("ab:5.00"), std::string::npos);
+	EXPECT_NE(output.find("bc:12.00"), std::string::npos);
+	EXPECT_NE(output.find("abc:17.00"), std::string::npos);
+}
+
+TEST(IntegrationTest, FibonacciLikeSequence)
+{
+	Calculator calc;
+
+	calc.Let("v0", "0");
+	calc.Let("v1", "1");
+
+	calc.Fn("fib0", "v0");
+	calc.Fn("fib1", "v1");
+	calc.Fn("fib2", "fib1", "fib0", operators::ADD);
+	calc.Fn("fib3", "fib2", "fib1", operators::ADD);
+	calc.Fn("fib4", "fib3", "fib2", operators::ADD);
+	calc.Fn("fib5", "fib4", "fib3", operators::ADD);
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_NE(output.find("fib0:0.00"), std::string::npos);
+	EXPECT_NE(output.find("fib1:1.00"), std::string::npos);
+	EXPECT_NE(output.find("fib2:1.00"), std::string::npos);
+	EXPECT_NE(output.find("fib3:2.00"), std::string::npos);
+	EXPECT_NE(output.find("fib4:3.00"), std::string::npos);
+	EXPECT_NE(output.find("fib5:5.00"), std::string::npos);
+}
+
+TEST(IntegrationTest, VariableReassignmentUpdatesFunctions)
+{
+	Calculator calc;
+
+	calc.Let("x", "10");
+	calc.Fn("f", "x");
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+	EXPECT_EQ(output, "f:10.00\n");
+
+	calc.Let("x", "25");
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	output = testing::internal::GetCapturedStdout();
+	EXPECT_EQ(output, "f:25.00\n");
+}
+
+TEST(IntegrationTest, DivisionByZeroReturnsNan)
+{
+	Calculator calc;
+
+	calc.Let("a", "100");
+	calc.Let("b", "0");
+	calc.Fn("div", "a", "b", operators::DIV);
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_EQ(output, "div:nan\n");
+}
+
+TEST(IntegrationTest, NanPropagationThroughFunctions)
+{
+	Calculator calc;
+
+	calc.Var("a");
+	calc.Let("b", "10");
+	calc.Fn("add", "a", "b", operators::ADD);
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_EQ(output, "add:nan\n");
+}
+
+TEST(IntegrationTest, CacheInvalidationOnVariableChange)
+{
+	Calculator calc;
+
+	calc.Fn("f", "x");
+	calc.Let("x", "10");
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+	EXPECT_EQ(output, "f:10.00\n");
+
+	calc.Let("x", "20");
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	output = testing::internal::GetCapturedStdout();
+	EXPECT_EQ(output, "f:20.00\n");
+}
+
+TEST(IntegrationTest, DeepFunctionChain)
+{
+	Calculator calc;
+
+	calc.Let("x", "1");
+	calc.Fn("f1", "x");
+
+	for (int i = 2; i <= 10; ++i)
+	{
+		std::string current = "f" + std::to_string(i);
+		std::string previous = "f" + std::to_string(i - 1);
+		calc.Fn(current, previous, "x", operators::ADD);
+	}
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_NE(output.find("f10:10.00"), std::string::npos);
+}
+
+TEST(IntegrationTest, NegativeNumbers)
+{
+	Calculator calc;
+
+	calc.Let("x", "-42.5");
+
+	testing::internal::CaptureStdout();
+	calc.Print("x");
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_EQ(output, "x:-42.50\n");
+}
+
+TEST(IntegrationTest, ZeroValues)
+{
+	Calculator calc;
+
+	calc.Let("x", "0");
+
+	testing::internal::CaptureStdout();
+	calc.Print("x");
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_EQ(output, "x:0.00\n");
+}
+
+TEST(IntegrationTest, LargeNumbers)
+{
+	Calculator calc;
+
+	calc.Let("x", "1e100");
+	calc.Fn("f", "x");
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_FALSE(output.empty());
+}
+
+TEST(IntegrationTest, MixedOperations)
+{
+	Calculator calc;
+
+	calc.Let("a", "10");
+	calc.Let("b", "5");
+	calc.Let("c", "2");
+
+	calc.Fn("add", "a", "b", operators::ADD);
+	calc.Fn("sub", "a", "b", operators::SUB);
+	calc.Fn("mul", "add", "c", operators::MUL);
+	calc.Fn("div", "sub", "c", operators::DIV);
+
+	testing::internal::CaptureStdout();
+	calc.PrintFns();
+	std::string output = testing::internal::GetCapturedStdout();
+
+	EXPECT_NE(output.find("add:15.00"), std::string::npos);
+	EXPECT_NE(output.find("sub:5.00"), std::string::npos);
+	EXPECT_NE(output.find("mul:30.00"), std::string::npos);
+	EXPECT_NE(output.find("div:2.50"), std::string::npos);
+}
+
+TEST(IntegrationTest, PrintNonExistentVariable)
+{
+	Calculator calc;
+
+	testing::internal::CaptureStdout();
+	EXPECT_THROW(calc.Print("nonexistent"), std::runtime_error);
+	testing::internal::GetCapturedStdout();
+}
+
+TEST(IntegrationTest, LetWithNonExistentVariableReference)
+{
+	Calculator calc;
+
+	testing::internal::CaptureStdout();
+	EXPECT_THROW(calc.Let("x", "nonexistent"), std::runtime_error);
+	testing::internal::GetCapturedStdout();
+}
+
+TEST(IntegrationTest, VarWithExistingIdentifier)
+{
+	Calculator calc;
+	calc.Var("x");
+
+	testing::internal::CaptureStdout();
+	EXPECT_THROW(calc.Var("x"), std::invalid_argument);
+	testing::internal::GetCapturedStdout();
+}
+
+TEST(IntegrationTest, FnWithExistingIdentifier)
+{
+	Calculator calc;
+	calc.Fn("f", "x");
+
+	testing::internal::CaptureStdout();
+	EXPECT_THROW(calc.Fn("f", "x"), std::invalid_argument);
+	testing::internal::GetCapturedStdout();
 }

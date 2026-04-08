@@ -14,6 +14,7 @@ public:
 	CPoint GetRightBottom() const;
 	double GetWidth() const;
 	double GetHeight() const;
+	virtual ~CRectangle() = default;
 
 private:
 	CPoint m_leftTop;

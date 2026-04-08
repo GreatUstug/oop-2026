@@ -38,6 +38,9 @@ ShapeData ParseShapeCommand(const std::string& line);
 double ParseDouble(const std::string& str);
 uint32_t ParseColor(const std::string& colorStr);
 void PrintResults(const Shapes& shapes);
+void PrintMaxAreaShape(const Shapes& shapes);
+void PrintMinPerimetrShape(const Shapes& shapes);
+void PrintShapeInfo(const IShape* shape, const std::string& title);
 
 void ShapesHandler() 
 {
@@ -50,7 +53,7 @@ void ShapesHandler()
 		try
 		{
 			auto shape = ReadShape(line, handlers);
-			shapes.push_back(shape);
+			shapes.push_back(std::move(shape));
 		}
 		catch (const std::exception& error)
 		{
@@ -131,7 +134,7 @@ Handlers InitShapeHandlers()
 		return std::make_unique<CCircle>(CPoint(x, y), radius, outlineColor, fillColor);
 	};
 
-	handlers[shapes::CIRCLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
+	handlers[shapes::LINE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
 		if (args.size() != 5)
 		{
 			throw std::invalid_argument("Line requires: x1 y1 x2 y2 outlineColor");
@@ -164,7 +167,7 @@ double ParseDouble(const std::string& str)
 	}
 }
 
-static uint32_t ParseColor(const std::string& colorStr)
+uint32_t ParseColor(const std::string& colorStr)
 {
 	if (colorStr.empty() || colorStr.size() != 6)
 	{
@@ -228,22 +231,41 @@ void PrintResults(const Shapes& shapes)
 		std::cout << "No shapes. Max Area and Min Perimetr are undefined";
 		return;
 	}
-	PrintMaxArea(shapes);
-	PrintMinPerimetr(shapes);
+	PrintMaxAreaShape(shapes);
+	PrintMinPerimetrShape(shapes);
 }
 
-void PrintMaxArea(const Shapes& shapes) 
+void PrintMaxAreaShape(const Shapes& shapes) 
 {
 	auto maxAreaIt = std::max_element(shapes.begin(), shapes.end(),
 		[](const auto& a, const auto& b) {
 			return a->GetArea() < b->GetArea();
 		});
+	if (maxAreaIt != shapes.end())
+	{
+		PrintShapeInfo(maxAreaIt->get(), "Shape with MAXIMUM AREA");
+	}
 }
 
-void PrintMinPerimetr(const Shapes& shapes) 
+void PrintMinPerimetrShape(const Shapes& shapes) 
 {
 	auto minPerimeterIt = std::min_element(shapes.begin(), shapes.end(),
 		[](const auto& a, const auto& b) {
 			return a->GetPerimeter() < b->GetPerimeter();
 		});
+	if (minPerimeterIt != shapes.end())
+	{
+		PrintShapeInfo(minPerimeterIt->get(), "Shape with MINIMUM PERIMETER");
+	}
+}
+
+void PrintShapeInfo(const IShape* shape, const std::string& title)
+{
+	if (!shape)
+	{
+		return;
+	}
+
+	std::cout << "\n" << title << ":" << std::endl;
+	std::cout << shape->ToString() << std::endl;
 }

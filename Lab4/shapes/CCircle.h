@@ -1,6 +1,6 @@
 #pragma once
 #include "./ISolidShape.h"
-#include "./Cpoint.h"
+#include "./CPoint.h"
 
 class CCircle : public ISolidShape
 {
@@ -13,6 +13,7 @@ public:
 	uint32_t GetFillColor() const override;
 	CPoint GetCenter() const;
 	double GetRadius() const;
+	virtual ~CCircle() = default;
 
 private:
 	CPoint m_center;

@@ -6,7 +6,7 @@ classDiagram
         +Calculator()
         +Var(string name)
         +Let(string name, string value)
-        +Fn(string name, string operand1, string operand2, char operation)
+        +Fn(string name, string operand1, string operand2, optional~char~ operation)
         +Print(string name) const
         +PrintVars() const
         +PrintFns() const
@@ -16,18 +16,18 @@ classDiagram
         -IsFunctionExists(string nameFunc) const bool
         -EvaluateFunction(string name) const double
         -TryGetCachedValue(string id) const optional~double~
-        -CalculateResult(double val1, char operation, double val2) const double
+        -CalculateResult(double val1, optional~char~ operation, double val2) const double
         -ClearCache()
     }
 
     class FunctionDefinition {
         +string operand1
         +string operand2
-        +char operation
+        +optional~char~ operation
         +bool isBinary
     }
 
-    class Ops {
+    class operators {
         <<namespace>>
         +constexpr char ADD = '+'
         +constexpr char SUB = '-'
@@ -36,27 +36,30 @@ classDiagram
         +constexpr char EQUAL = '='
     }
 
+    class command {
+        <<namespace>>
+        +const string VAR = "var"
+        +const string LET = "let"
+        +const string FN = "fn"
+        +const string PRINT = "print"
+        +const string PRINT_VARS = "printvars"
+        +const string PRINT_FNS = "printfns"
+        +const string UNKNOWN = "unknown"
+    }
+
     class CalculatorCommandsHandler {
         +CalculatorCommandsHandler(Calculator& calc)
     }
 
-    class Command {
-        <<enumeration>>
-        Var
-        Let
-        Fn
-        Print
-        PrintVars
-        PrintFns
-        Unknown
+    class CommandData {
+        +string commandName
+        +vector~string~ args
+        +optional~char~ operation
     }
 
-    class CommandData {
-        +Command command
-        +string identifier1
-        +string identifier2
-        +string identifier3
-        +char operation
+    class ParsedArguments {
+        +vector~string~ args
+        +optional~char~ operation
     }
 
     class main {
@@ -64,10 +67,10 @@ classDiagram
     }
 
     Calculator --> FunctionDefinition : contains
-    Calculator ..> Ops : uses
+    Calculator ..> operators : uses
     CalculatorCommandsHandler --> Calculator : uses
-    CalculatorCommandsHandler --> Command : uses
     CalculatorCommandsHandler --> CommandData : uses
+    CalculatorCommandsHandler --> ParsedArguments : uses
+    CalculatorCommandsHandler ..> command : uses
     main --> Calculator : creates
     main --> CalculatorCommandsHandler : calls
-вместо идентификаторов 1 2 3 использовать массив

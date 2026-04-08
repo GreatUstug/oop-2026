@@ -1,4 +1,3 @@
-#include "FunctionsTypes.h"
 #include <cctype>
 #include <iostream>
 #include <sstream>
@@ -8,6 +7,7 @@
 #include <vector>
 #include <functional>
 #include "CalculatorCommandsHandler.h"
+#include "FunctionsTypes.h"
 
 namespace command
 {
@@ -39,7 +39,14 @@ using CommandHandler = std::function<void(Calculator&, const std::vector<std::st
 using Handlers = std::unordered_map<std::string, CommandHandler>;
 
 Handlers InitCalculatorCommandHandlers();
+CommandHandler CreateVarCommand();
+CommandHandler CreateLetCommand();
+CommandHandler CreateFnCommand();
+CommandHandler CreatePrintCommand();
+CommandHandler CreatePrintFnsCommand();
+CommandHandler CreatePrintVarsCommand();
 CommandData ParseCommand(const std::string& line);
+ParsedArguments GetArgsForCommand(const std::string& commandStr, const std::string& commandArgs);
 void Trim(std::string& str);
 std::optional<char> FindOperation(const std::string& expr, size_t& opPos);
 void ExecuteCommand(Calculator& calculator, const CommandData& data, const Handlers& handlers);
@@ -65,31 +72,47 @@ void CalculatorCommandsHandler(Calculator& calculator)
 		}
 	}
 }
+//разбить функцию инит хендлерс на множество маленьких и получается просто создавать так мапу
 
 std::unordered_map<std::string, CommandHandler> InitCalculatorCommandHandlers()
 {
-	std::unordered_map<std::string, CommandHandler> handlers;
+	return {
+		{ command::VAR, CreateVarCommand() },
+		{ command::LET, CreateLetCommand() },
+		{ command::FN, CreateFnCommand() },
+		{ command::PRINT, CreatePrintCommand() },
+		{ command::PRINT_VARS, CreatePrintVarsCommand() },
+		{ command::PRINT_FNS, CreatePrintFnsCommand() }
+	};
+}
 
-	handlers[command::VAR] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) 
-	{
+//парсинг внедрить сразу в функции создания обработчиков
+CommandHandler CreateVarCommand()
+{
+	return [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
+
 		if (args.empty())
 		{
 			throw std::invalid_argument("Var requires identifier");
 		}
 		calc.Var(args[0]);
 	};
+}
 
-	handlers[command::LET] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) 
-	{
+CommandHandler CreateLetCommand()
+{
+	return [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
 		if (args.size() < 2)
 		{
 			throw std::invalid_argument("Let requires name and value");
 		}
 		calc.Let(args[0], args[1]);
 	};
+}
 
-	handlers[command::FN] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char> op) 
-	{
+CommandHandler CreateFnCommand()
+{
+	return [](Calculator& calc, const std::vector<std::string>& args, std::optional<char> op) {
 		if (args.size() < 2)
 		{
 			throw std::invalid_argument("Fn requires name and expression");
@@ -108,26 +131,31 @@ std::unordered_map<std::string, CommandHandler> InitCalculatorCommandHandlers()
 			throw std::invalid_argument("Invalid count of arguments for function FN");
 		}
 	};
+}
 
-	handlers[command::PRINT] = [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) 
-	{
+CommandHandler CreatePrintCommand()
+{
+	return [](Calculator& calc, const std::vector<std::string>& args, std::optional<char>) {
 		if (args.empty())
 		{
 			throw std::invalid_argument("Print requires identifier");
 		}
 		calc.Print(args[0]);
 	};
+}
 
-	handlers[command::PRINT_VARS] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) 
-	{
+CommandHandler CreatePrintVarsCommand()
+{
+	return [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
 		calc.PrintVars();
 	};
+}
 
-	handlers[command::PRINT_FNS] = [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
+CommandHandler CreatePrintFnsCommand()
+{
+	return [](Calculator& calc, const std::vector<std::string>&, std::optional<char>) {
 		calc.PrintFns();
 	};
-
-	return handlers;
 }
 
 // отдельная функция, которая парсит аргументы и выплёвывает массив
@@ -151,74 +179,65 @@ CommandData ParseCommand(const std::string& line)
 	return data;
 }
 
-ParsedArguments GetArgsForCommand(const std::string& commandStr, const std::string& commandArgs) 
+//упростить
+ParsedArguments GetArgsForCommand(const std::string& commandStr, const std::string& commandArgs)
 {
-	ParsedArguments parsedData;
+	if (commandStr == command::PRINT_FNS || commandStr == command::PRINT_VARS)
+	{
+		return { {}, std::nullopt };
+	}
+
 	if (commandStr == command::VAR || commandStr == command::PRINT)
 	{
 		if (commandArgs.empty())
-		{
 			throw std::invalid_argument("Command requires identifier");
-		}
-		parsedData.args.push_back(commandArgs);
+		return { { commandArgs }, std::nullopt };
 	}
-	else if (commandStr == command::LET || commandStr == command::FN)
+
+	auto eqPos = commandArgs.find(operators::EQUAL);
+	if (eqPos == std::string::npos || eqPos == 0)
+		throw std::invalid_argument("Command requires name=expression");
+
+	std::string id = commandArgs.substr(0, eqPos);
+	std::string expr = commandArgs.substr(eqPos + 1);
+	Trim(id);
+	Trim(expr);
+
+	if (id.empty() || expr.empty())
+		throw std::invalid_argument("Command requires name and value/expression");
+
+	ParsedArguments result;
+	result.args = { id };
+
+	if (commandStr == command::LET)
 	{
-		auto eqPos = commandArgs.find(operators::EQUAL);
-		if (eqPos == std::string::npos || eqPos == 0)
-		{
-			throw std::invalid_argument("Command requires name=expression");
-		}
-
-		std::string identifier = commandArgs.substr(0, eqPos);
-		Trim(identifier);
-
-		parsedData.args.push_back(identifier);
-
-		std::string expression = commandArgs.substr(eqPos + 1);
-		Trim(expression);
-
-		if (identifier.empty() || expression.empty())
-		{
-			throw std::invalid_argument("Command requires name and value/expression");
-		}
-
-		if (commandStr == command::LET)
-		{
-			parsedData.args.push_back(expression);
-		}
-		else
-		{
-			size_t opPos = std::string::npos;
-			std::optional<char> op = FindOperation(expression, opPos);
-
-			if (!op.has_value())
-			{
-				parsedData.args.push_back(expression);
-				parsedData.args.push_back("");
-				parsedData.operation = std::nullopt;
-			}
-			else
-			{
-				std::string operand1 = expression.substr(0, opPos);
-				std::string operand2 = expression.substr(opPos + 1);
-				Trim(operand1);
-				Trim(operand2);
-
-				if (operand1.empty() || operand2.empty())
-				{
-					throw std::invalid_argument("Invalid function expression: operands cannot be empty");
-				}
-
-				parsedData.args.push_back(operand1);
-				parsedData.args.push_back(operand2);
-				parsedData.operation = op;
-			}
-		}
+		result.args.push_back(expr);
+		return result;
 	}
-	return parsedData;
-}
-	//лямбда на аргументы. подаем арги и выполняем аргумент. парсинг сразу в команду +
+
+	size_t opPos = std::string::npos;
+	auto op = FindOperation(expr, opPos);
+
+	if (!op)
+	{
+		result.args = { id, expr, "" };
+	}
+	else
+	{
+		std::string op1 = expr.substr(0, opPos);
+		std::string op2 = expr.substr(opPos + 1);
+		Trim(op1);
+		Trim(op2);
+
+		if (op1.empty() || op2.empty())
+			throw std::invalid_argument("Invalid function expression: operands cannot be empty");
+
+		result.args = { id, op1, op2 };
+		result.operation = op;
+	}
+
+	return result;
+}	//лямбда на аргументы. подаем арги и выполняем аргумент. парсинг сразу в команду +
 //std::function CreatePrintVarsCommand() {
 //	return [](std::vector<std::string>) {
 //
