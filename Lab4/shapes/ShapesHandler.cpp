@@ -14,6 +14,10 @@
 #include "./Objects/ISolidShape.h"
 #include "./ShapesHandler.h"
 
+
+ // TODO: переделать способ обработки прямоугольника(опционально). 
+ // код рабочий, но наверное стоит подавать потоки на ввод,
+ // то есть прокинуть в каждую из функций ввода и вывода поток. опционально.
 namespace shapes 
 {
 	const std::string LINE = "line";
@@ -67,12 +71,13 @@ Handlers InitShapeHandlers()
 {
 	Handlers handlers;
 
+	// RECTANGLE: x y width height outlineColor fillColor
+	// Всего аргументов после имени фигуры: 6
 	handlers[shapes::RECTANGLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
-		if (args.size() != 7)
+		if (args.size() != 6)
 		{
-			throw std::invalid_argument("Rectangle requires: x y width height outlineColor fillColor");
+			throw std::invalid_argument("Rectangle requires 6 args: x y width height outlineColor fillColor");
 		}
-
 		double x = ParseDouble(args[0]);
 		double y = ParseDouble(args[1]);
 		double width = ParseDouble(args[2]);
@@ -86,18 +91,20 @@ Handlers InitShapeHandlers()
 		uint32_t outlineColor = ParseColor(args[4]);
 		uint32_t fillColor = ParseColor(args[5]);
 
+		// Создаем две точки для конструктора CRectangle
 		CPoint leftTop(x, y);
 		CPoint rightBottom(x + width, y - height);
 
 		return std::make_unique<CRectangle>(leftTop, rightBottom, outlineColor, fillColor);
 	};
 
+	// TRIANGLE: x1 y1 x2 y2 x3 y3 outlineColor fillColor
+	// Всего аргументов после имени фигуры: 8
 	handlers[shapes::TRIANGLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
-		if (args.size() != 9)
+		if (args.size() != 8)
 		{
-			throw std::invalid_argument("Triangle requires: x1 y1 x2 y2 x3 y3 outlineColor fillColor");
+			throw std::invalid_argument("Triangle requires 8 args: x1 y1 x2 y2 x3 y3 outlineColor fillColor");
 		}
-
 		double x1 = ParseDouble(args[0]);
 		double y1 = ParseDouble(args[1]);
 		double x2 = ParseDouble(args[2]);
@@ -113,12 +120,13 @@ Handlers InitShapeHandlers()
 			outlineColor, fillColor);
 	};
 
+	// CIRCLE: x y radius outlineColor fillColor
+	// Всего аргументов после имени фигуры: 5
 	handlers[shapes::CIRCLE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
 		if (args.size() != 5)
 		{
-			throw std::invalid_argument("Circle requires: x y radius outlineColor fillColor");
+			throw std::invalid_argument("Circle requires 5 args: x y radius outlineColor fillColor");
 		}
-
 		double x = ParseDouble(args[0]);
 		double y = ParseDouble(args[1]);
 		double radius = ParseDouble(args[2]);
@@ -134,12 +142,13 @@ Handlers InitShapeHandlers()
 		return std::make_unique<CCircle>(CPoint(x, y), radius, outlineColor, fillColor);
 	};
 
+	// LINE: x1 y1 x2 y2 outlineColor
+	// Всего аргументов после имени фигуры: 5
 	handlers[shapes::LINE] = [](const std::vector<std::string>& args) -> std::unique_ptr<IShape> {
 		if (args.size() != 5)
 		{
-			throw std::invalid_argument("Line requires: x1 y1 x2 y2 outlineColor");
+			throw std::invalid_argument("Line requires 5 args: x1 y1 x2 y2 outlineColor");
 		}
-
 		double x1 = ParseDouble(args[0]);
 		double y1 = ParseDouble(args[1]);
 		double x2 = ParseDouble(args[2]);
