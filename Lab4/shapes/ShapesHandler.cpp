@@ -5,13 +5,13 @@
 #include <vector>
 #include <functional>
 #include <unordered_map>
-#include "./IShape.h"
-#include "./CPoint.h"
-#include "./CLineSegment.h"
-#include "./CRectangle.h"
-#include "./CCircle.h"
-#include "./CTriangle.h"
-#include "./ISolidShape.h"
+#include "./Objects/IShape.h"
+#include "./Objects/CPoint.h"
+#include "./Objects/CLineSegment.h"
+#include "./Objects/CRectangle.h"
+#include "./Objects/CCircle.h"
+#include "./Objects/CTriangle.h"
+#include "./Objects/ISolidShape.h"
 #include "./ShapesHandler.h"
 
 namespace shapes 

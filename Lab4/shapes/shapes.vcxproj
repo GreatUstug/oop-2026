@@ -127,21 +127,21 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="CCircle.cpp" />
-    <ClCompile Include="CLineSegment.cpp" />
-    <ClCompile Include="CRectangle.cpp" />
-    <ClCompile Include="CTriangle.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Objects\CCircle.cpp" />
+    <ClCompile Include="Objects\CLineSegment.cpp" />
+    <ClCompile Include="Objects\CRectangle.cpp" />
+    <ClCompile Include="Objects\CTriangle.cpp" />
     <ClCompile Include="ShapesHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CCircle.h" />
-    <ClInclude Include="CLineSegment.h" />
-    <ClInclude Include="CPoint.h" />
-    <ClInclude Include="CRectangle.h" />
-    <ClInclude Include="CTriangle.h" />
-    <ClInclude Include="IShape.h" />
-    <ClInclude Include="ISolidShape.h" />
+    <ClInclude Include="Objects\CCircle.h" />
+    <ClInclude Include="Objects\CLineSegment.h" />
+    <ClInclude Include="Objects\CPoint.h" />
+    <ClInclude Include="Objects\CRectangle.h" />
+    <ClInclude Include="Objects\CTriangle.h" />
+    <ClInclude Include="Objects\IShape.h" />
+    <ClInclude Include="Objects\ISolidShape.h" />
     <ClInclude Include="ShapesHandler.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
