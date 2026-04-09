@@ -33,10 +33,7 @@
     <ClCompile Include="Objects\CTriangle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\..\lib\native\src\gtest\gtest-all.cc">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="CCanvas.cpp">
+    <ClCompile Include="Canvas\CCanvas.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -65,13 +62,13 @@
     <ClInclude Include="Objects\ISolidShape.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ICanvas.h">
+    <ClInclude Include="Canvas\CCanvas.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CCanvas.h">
+    <ClInclude Include="Canvas\ICanvas.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ICanvasDrawable.h">
+    <ClInclude Include="Canvas\ICanvasDrawable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

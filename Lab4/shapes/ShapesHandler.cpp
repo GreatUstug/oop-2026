@@ -6,7 +6,7 @@
 #include "./Objects/CTriangle.h"
 #include "./Objects/IShape.h"
 #include "./Objects/ISolidShape.h"
-#include "./CCanvas.h"
+#include "./Canvas/CCanvas.h"
 #include <functional>
 #include <iostream>
 #include <memory>
@@ -42,19 +42,15 @@ std::unique_ptr<IShape> ReadShape(const std::string& line, const Handlers& handl
 ShapeData ParseShapeCommand(const std::string& line);
 double ParseDouble(const std::string& str);
 uint32_t ParseColor(const std::string& colorStr);
-void PrintResults(const Shapes& shapes);
-void PrintMaxAreaShape(const Shapes& shapes);
-void PrintMinPerimeterShape(const Shapes& shapes);
-void PrintShapeInfo(const IShape* shape, const std::string& title);
 void DrawAllShapes(const Shapes& shapes, ICanvas& canvas);
 
-void ShapesHandler()
+void ShapesHandler(std::istream& input)
 {
 	Handlers handlers = InitShapeHandlers();
 	Shapes shapes;
 	std::string line;
 
-	while (std::getline(std::cin, line))
+	while (std::getline(input, line))
 	{
 		try
 		{
@@ -72,12 +68,10 @@ void ShapesHandler()
 		return;
 	}
 
-	// Создаем канвас и рисуем
 	CCanvas canvas(800, 600, "Geometric Shapes");
 	DrawAllShapes(shapes, canvas);
 	canvas.Display();
 	canvas.WaitForClose();
-	PrintResults(shapes);
 }
 
 Handlers InitShapeHandlers()
@@ -252,54 +246,6 @@ ShapeData ParseShapeCommand(const std::string& line)
 	}
 
 	return data;
-}
-
-void PrintResults(const Shapes& shapes)
-{
-	if (shapes.empty())
-	{
-		std::cout << "No shapes. Max Area and Min Perimeter are undefined" << std::endl;
-		return;
-	}
-	PrintMaxAreaShape(shapes);
-	PrintMinPerimeterShape(shapes);
-}
-
-void PrintMaxAreaShape(const Shapes& shapes)
-{
-	auto maxAreaIt = std::max_element(shapes.begin(), shapes.end(),
-		[](const auto& a, const auto& b) {
-			return a->GetArea() < b->GetArea();
-		});
-
-	if (maxAreaIt != shapes.end())
-	{
-		PrintShapeInfo(maxAreaIt->get(), "Shape with MAXIMUM AREA");
-	}
-}
-
-void PrintMinPerimeterShape(const Shapes& shapes)
-{
-	auto minPerimeterIt = std::min_element(shapes.begin(), shapes.end(),
-		[](const auto& a, const auto& b) {
-			return a->GetPerimeter() < b->GetPerimeter();
-		});
-
-	if (minPerimeterIt != shapes.end())
-	{
-		PrintShapeInfo(minPerimeterIt->get(), "Shape with MINIMUM PERIMETER");
-	}
-}
-
-void PrintShapeInfo(const IShape* shape, const std::string& title)
-{
-	if (!shape)
-	{
-		return;
-	}
-
-	std::cout << "\n" << title << ":" << std::endl;
-	std::cout << shape->ToString() << std::endl;
 }
 
 void DrawAllShapes(const Shapes& shapes, ICanvas& canvas)

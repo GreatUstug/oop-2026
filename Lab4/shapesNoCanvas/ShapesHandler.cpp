@@ -46,13 +46,13 @@ void PrintMaxAreaShape(const Shapes& shapes);
 void PrintMinPerimeterShape(const Shapes& shapes);
 void PrintShapeInfo(const IShape* shape, const std::string& title);
 
-void ShapesHandler()
+void ShapesHandler(std::istream& input = std::cin)
 {
 	Handlers handlers = InitShapeHandlers();
 	Shapes shapes;
 	std::string line;
 
-	while (std::getline(std::cin, line))
+	while (std::getline(input, line))
 	{
 		try
 		{

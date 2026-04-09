@@ -1,5 +1,5 @@
 #pragma once
-#include "./Objects/CPoint.h"
+#include "../Objects/CPoint.h"
 #include <vector>
 
 class ICanvas

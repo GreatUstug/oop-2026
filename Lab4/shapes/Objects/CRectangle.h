@@ -1,14 +1,10 @@
 #pragma once
 #include "./ISolidShape.h"
 #include "./CPoint.h"
-#include "../ICanvas.h"
 class CRectangle : public ISolidShape
 {
 public:
 	CRectangle(CPoint leftTop, CPoint rightBottom, uint32_t outlineColor, uint32_t fillColor);
-	double GetArea() const override;
-	double GetPerimeter() const override;
-	std::string ToString() const override;
 	uint32_t GetOutlineColor() const override;
 	uint32_t GetFillColor() const override;
 	CPoint GetLeftTop() const;

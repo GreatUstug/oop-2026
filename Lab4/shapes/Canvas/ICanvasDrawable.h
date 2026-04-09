@@ -1,8 +1,7 @@
 #pragma once
-#include <vector>
 #include "ICanvas.h"
 
-class ICanvas
+class ICanvasDrawable
 {
 public:
 	virtual void Draw(ICanvas& canvas) const = 0;

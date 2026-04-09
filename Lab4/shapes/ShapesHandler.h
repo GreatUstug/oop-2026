@@ -1,3 +1,4 @@
 #pragma once
+#include <iostream>
 
-void ShapesHandler();
+void ShapesHandler(std::istream& input = std::cin);
