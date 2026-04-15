@@ -1,19 +1,36 @@
-enum class Month
-{
-    JANUARY = 1, FEBRUARY, MARCH, APRIL,
-    MAY, JUNE, JULY, AUGUST, SEPTEMBER,
-    OCTOBER, NOVEMBER, DECEMBER
-};
+#pragma once
 
-enum class WeekDay
-{
-    SUNDAY = 0, MONDAY, TUESDAY, WEDNESDAY,
-    THURSDAY, FRIDAY, SATURDAY
-};
 
 class Date
 {
 public:
+	enum class Month
+	{
+		JANUARY = 1,
+		FEBRUARY,
+		MARCH,
+		APRIL,
+		MAY,
+		JUNE,
+		JULY,
+		AUGUST,
+		SEPTEMBER,
+		OCTOBER,
+		NOVEMBER,
+		DECEMBER
+	};
+
+	enum class WeekDay
+	{
+		SUNDAY = 0,
+		MONDAY,
+		TUESDAY,
+		WEDNESDAY,
+		THURSDAY,
+		FRIDAY,
+		SATURDAY
+	};
+
 	Date();
     Date(unsigned day, Month month, unsigned year);
     explicit Date(unsigned timestamp);

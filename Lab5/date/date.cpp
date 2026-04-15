@@ -1,5 +1,7 @@
 #include "Date.h"
 #include <stdexcept>
+#include <iomanip>
+#include <sstream>
 
 Date::Date()
 	: m_timestamp(0)
@@ -130,7 +132,7 @@ unsigned Date::GetDay() const
 	return m_dateDMY.day;
 };
 
-Month Date::GetMonth() const 
+Date::Month Date::GetMonth() const 
 {
 	return m_dateDMY.month;
 };
@@ -140,7 +142,7 @@ unsigned Date::GetYear() const
 	return m_dateDMY.year;
 };
 
-WeekDay Date::GetWeekDay() const 
+Date::WeekDay Date::GetWeekDay() const 
 {
 	return WeekDay((m_timestamp + 4) % 7);
 };
