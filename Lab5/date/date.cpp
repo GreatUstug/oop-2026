@@ -149,15 +149,64 @@ WeekDay Date::GetWeekDay() const
 	return WeekDay((m_timestamp + 4) % 7);
 };
 
-Date& Date::operator++()
+Date& Date::operator+=(int days)
 {
-	// Проверяем, не выходим ли за пределы
-	if (m_timestamp + 1 > /* максимальный timestamp */)
+	if (days < 0)
+	{
+		return *this -= -days;
+	}
+
+	if (m_timestamp + days > MAX_DAYS)
 	{
 		throw std::out_of_range("Date would exceed 31.12.9999");
 	}
 
-	++m_timestamp;
-	m_dateDMY = TimestampToDate(m_timestamp); // синхронизируем
+	m_timestamp += days;
+	m_dateDMY = TimestampToDate(m_timestamp);
 	return *this;
 }
+
+Date& Date::operator-=(int days)
+{
+	if (days < 0)
+	{
+		return *this += -days;
+	}
+	if (m_timestamp - days < MIN_DAYS)
+	{
+		throw std::out_of_range("Date would exceed 01.01.1970");
+	}
+
+	m_timestamp -= days;
+	m_dateDMY = TimestampToDate(m_timestamp);
+	return *this;
+}
+
+Date Date::operator+(int days) const 
+{
+	Date result = *this;
+	result += days;
+	return result;
+};
+
+Date Date::operator-(int days) const
+{
+	Date result = *this;
+	result -= days;
+	return result;
+};
+
+int Date::operator-(const Date& other) const
+{
+	return m_timestamp - other.m_timestamp;
+}
+
+Date& Date::operator++() 
+{
+	return *this += 1;
+};
+
+Date& Date::operator--() 
+{
+	return *this -= 1;
+};
