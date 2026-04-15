@@ -23,25 +23,25 @@ public:
 
     //// инициализируем дату количеством дней, прошедших после 1 января 1970 года
     //// например, 2 = 3 января 1970, 32 = 2 февраля 1970 года и т.д.
-    //explicit Date(unsigned timestamp);
+    explicit Date(unsigned timestamp);
 
     //// Конструктор по умолчанию. Создаёт дату, равную 1 января 1970.
     Date();
 
-    static bool IsLeapYear(unsigned year);
 	static unsigned DaysInMonth(Month month, unsigned year);
     
     //// возвращает день месяца (от 1 до 31)
-    //unsigned GetDay()const;
+    unsigned GetDay()const;
 
     //// возвращает месяц
-    //Month GetMonth()const;
+    Month GetMonth()const;
 
     //// возвращает год
-    //unsigned GetYear()const;
+    unsigned GetYear()const;
 
     //// возвращает день недели
-    //WeekDay GetWeekDay()const;
+    WeekDay GetWeekDay()const;
+	Date& operator++();
 
     //// возвращает информацию о корректности хранимой даты.
     //// Например, после вызова CDate date(99, static_cast<Month>(99), 10983);
@@ -50,5 +50,15 @@ public:
     //// метод date.IsValid() должен вернуть false;
     //bool IsValid()const; // См. примечание
 private:
+	struct DateDMY
+	{
+		unsigned day;
+		Month month;
+		unsigned year;
+	};
+	static unsigned DateToTimestamp(unsigned day, Month month, unsigned year);
+	static Date::DateDMY TimestampToDate(unsigned timestamp);  
+    static bool IsLeapYear(unsigned year);
+	DateDMY m_dateDMY;
     unsigned m_timestamp;
 };

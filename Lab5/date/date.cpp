@@ -2,12 +2,12 @@
 #include <stdexcept>
 
 Date::Date()
-	: m_timestamp(0) 
+	: m_timestamp(0)
+	, m_dateDMY(TimestampToDate(0)) 
 {
 };
 
 Date::Date(unsigned day, Month month, unsigned year)
-	: m_timestamp(0) 
 {
 	if (year < 1970 || 9999 < year)
 	{
@@ -25,7 +25,22 @@ Date::Date(unsigned day, Month month, unsigned year)
 	{
 		throw std::out_of_range("Day out of range");
 	}
-	m_timestamp = 0;
+	m_timestamp = DateToTimestamp(day, month, year);
+	m_dateDMY = { day, month, year };
+};
+
+Date::Date(unsigned timestamp)
+{
+	// TODO: валидаци€, что timestamp не выходит за пределы 31.12.9999
+	// ѕока просто провер€ем, что timestamp не слишком большой
+	const unsigned MAX_ESTIMATED_TIMESTAMP = 3000000; // ¬ременна€ заглушка
+
+	if (timestamp > MAX_ESTIMATED_TIMESTAMP)
+	{
+		throw std::out_of_range("Timestamp out of range");
+	}
+	m_timestamp = timestamp;
+	m_dateDMY = TimestampToDate(timestamp);
 };
 
 bool Date::IsLeapYear(unsigned year)
@@ -63,4 +78,86 @@ unsigned Date::DaysInMonth(Month month, unsigned year)
 		return 31;
 	}
 	return 0;
+}
+
+unsigned Date::DateToTimestamp(unsigned day, Month month, unsigned year)
+{
+	unsigned timestamp = 0;
+
+	for (unsigned y = 1970; y < year; ++y)
+	{
+		timestamp += Date::IsLeapYear(y) ? 366 : 365;
+	}
+
+	for (int m = static_cast<int>(Month::JANUARY); m < static_cast<int>(month); ++m)
+	{
+		timestamp += Date::DaysInMonth(static_cast<Month>(m), year);
+	}
+
+	timestamp += day - 1;
+
+	return timestamp;
+}
+
+Date::DateDMY Date::TimestampToDate(unsigned timestamp) 
+{
+	DateDMY result;
+	result.year = 1970;
+	unsigned remaining = timestamp;
+	unsigned daysInYear = IsLeapYear(result.year) ? 366 : 365;
+	while (remaining >= daysInYear && result.year < 9999)
+	{
+		remaining -= daysInYear;
+		++result.year;
+		daysInYear = IsLeapYear(result.year) ? 366 : 365;
+	}
+
+	for (int m = static_cast<int>(Month::JANUARY); m <= static_cast<int>(Month::DECEMBER); ++m)
+	{
+		unsigned daysInMonth = DaysInMonth(static_cast<Month>(m), result.year);
+		if (remaining < daysInMonth)
+		{
+			result.month = static_cast<Month>(m);
+			result.day = remaining + 1;
+			return result;
+		}
+		remaining -= daysInMonth;
+	}
+
+	result.month = Month::DECEMBER;
+	result.day = 31;
+	return result;
+};
+
+unsigned Date::GetDay() const 
+{
+	return m_dateDMY.day;
+};
+
+Month Date::GetMonth() const 
+{
+	return m_dateDMY.month;
+};
+
+unsigned Date::GetYear() const 
+{
+	return m_dateDMY.year;
+};
+
+WeekDay Date::GetWeekDay() const 
+{
+	return WeekDay((m_timestamp + 4) % 7);
+};
+
+Date& Date::operator++()
+{
+	// ѕровер€ем, не выходим ли за пределы
+	if (m_timestamp + 1 > /* максимальный timestamp */)
+	{
+		throw std::out_of_range("Date would exceed 31.12.9999");
+	}
+
+	++m_timestamp;
+	m_dateDMY = TimestampToDate(m_timestamp); // синхронизируем
+	return *this;
 }
