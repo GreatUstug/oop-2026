@@ -5,11 +5,11 @@
 #include <vector>
 #include <algorithm>
 #include <sstream>
-#include "../../shapes/Objects/CPoint.h"
-#include "../../shapes/Objects/CLineSegment.h"
-#include "../../shapes/Objects/CRectangle.h"
-#include "../../shapes/Objects/CCircle.h"
-#include "../../shapes/Objects/CTriangle.h"
+#include "../../shapes/Objects/Point.h"
+#include "../../shapes/Objects/LineSegment.h"
+#include "../../shapes/Objects/Rectangle.h"
+#include "../../shapes/Objects/Circle.h"
+#include "../../shapes/Objects/Triangle.h"
 #include "../../shapes/Objects/IShape.h"
 #include "../../shapes/Canvas/ICanvas.h"
 

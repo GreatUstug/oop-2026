@@ -1,8 +1,8 @@
 #include <cmath>
 #include <format>
-#include "CTriangle.h"
+#include "Triangle.h"
 
-CTriangle::CTriangle(CPoint v1, CPoint v2, CPoint v3, uint32_t outlineColor, uint32_t fillColor)
+Triangle::Triangle(Point v1, Point v2, Point v3, uint32_t outlineColor, uint32_t fillColor)
 	: m_v1(std::move(v1))
 	, m_v2(std::move(v2))
 	, m_v3(std::move(v3))
@@ -11,32 +11,32 @@ CTriangle::CTriangle(CPoint v1, CPoint v2, CPoint v3, uint32_t outlineColor, uin
 {
 }
 
-uint32_t CTriangle::GetOutlineColor() const 
+uint32_t Triangle::GetOutlineColor() const 
 {
 	return m_outlineColor;
 };
 
-uint32_t CTriangle::GetFillColor() const 
+uint32_t Triangle::GetFillColor() const 
 {
 	return m_fillColor;
 };
 
-CPoint CTriangle::GetVertex1() const 
+Point Triangle::GetVertex1() const 
 {
 	return m_v1;
 };
 
-CPoint CTriangle::GetVertex2() const 
+Point Triangle::GetVertex2() const 
 {
 	return m_v2;
 };
 
-CPoint CTriangle::GetVertex3() const 
+Point Triangle::GetVertex3() const 
 {
 	return m_v3;
 };
 
-double CTriangle::Distance(const CPoint& p1, const CPoint& p2)
+double Triangle::Distance(const Point& p1, const Point& p2)
 {
 	double dx = p2.x - p1.x;
 	double dy = p2.y - p1.y;
@@ -44,7 +44,7 @@ double CTriangle::Distance(const CPoint& p1, const CPoint& p2)
 }
 
 
-void CTriangle::Draw(ICanvas& canvas) const
+void Triangle::Draw(ICanvas& canvas) const
 {
 	canvas.DrawLine(m_v1, m_v2, m_outlineColor);
 	canvas.DrawLine(m_v2, m_v3, m_outlineColor);

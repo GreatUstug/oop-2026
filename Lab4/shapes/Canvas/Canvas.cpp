@@ -1,14 +1,14 @@
-#include "CCanvas.h"
+#include "Canvas.h"
 #include <cmath>
 
-CCanvas::CCanvas(int width, int height, const std::string& title)
+Canvas::Canvas(int width, int height, const std::string& title)
 	: m_window(std::make_unique<sf::RenderWindow>(
 		  sf::VideoMode({ (unsigned int)width, (unsigned int)height }),
 		  title))
 {
 }
 
-CCanvas::~CCanvas()
+Canvas::~Canvas()
 {
 	if (m_window && m_window->isOpen())
 	{
@@ -16,7 +16,7 @@ CCanvas::~CCanvas()
 	}
 }
 
-sf::Color CCanvas::ToSfmlColor(uint32_t color) const
+sf::Color Canvas::ToSfmlColor(uint32_t color) const
 {
 	uint8_t r = (color >> 16) & 0xFF;
 	uint8_t g = (color >> 8) & 0xFF;
@@ -24,7 +24,7 @@ sf::Color CCanvas::ToSfmlColor(uint32_t color) const
 	return sf::Color(r, g, b);
 }
 
-void CCanvas::DrawLine(const CPoint& from, const CPoint& to, uint32_t lineColor)
+void Canvas::DrawLine(const Point& from, const Point& to, uint32_t lineColor)
 {
 	double dx = to.x - from.x;
 	double dy = to.y - from.y;
@@ -43,7 +43,7 @@ void CCanvas::DrawLine(const CPoint& from, const CPoint& to, uint32_t lineColor)
 	m_shapes.push_back(std::move(line));
 }
 
-void CCanvas::FillPolygon(const std::vector<CPoint>& points, uint32_t fillColor)
+void Canvas::FillPolygon(const std::vector<Point>& points, uint32_t fillColor)
 {
 	if (points.size() < 3)
 	{
@@ -62,7 +62,7 @@ void CCanvas::FillPolygon(const std::vector<CPoint>& points, uint32_t fillColor)
 	m_shapes.push_back(std::move(polygon));
 }
 
-void CCanvas::DrawCircle(const CPoint& center, double radius, uint32_t lineColor)
+void Canvas::DrawCircle(const Point& center, double radius, uint32_t lineColor)
 {
 	auto circle = std::make_unique<sf::CircleShape>((float)radius);
 
@@ -78,7 +78,7 @@ void CCanvas::DrawCircle(const CPoint& center, double radius, uint32_t lineColor
 	m_shapes.push_back(std::move(circle));
 }
 
-void CCanvas::FillCircle(const CPoint& center, double radius, uint32_t fillColor)
+void Canvas::FillCircle(const Point& center, double radius, uint32_t fillColor)
 {
 	auto circle = std::make_unique<sf::CircleShape>((float)radius);
 
@@ -90,7 +90,7 @@ void CCanvas::FillCircle(const CPoint& center, double radius, uint32_t fillColor
 	m_shapes.push_back(std::move(circle));
 }
 
-void CCanvas::Display()
+void Canvas::Display()
 {
 	m_window->clear(sf::Color::White);
 
@@ -102,7 +102,7 @@ void CCanvas::Display()
 	m_window->display();
 }
 
-void CCanvas::WaitForClose()
+void Canvas::WaitForClose()
 {
 	while (m_window->isOpen())
 	{

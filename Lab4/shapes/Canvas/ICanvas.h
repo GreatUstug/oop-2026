@@ -1,5 +1,5 @@
 #pragma once
-#include "../Objects/CPoint.h"
+#include "../Objects/Point.h"
 #include <vector>
 
 class ICanvas
@@ -7,8 +7,8 @@ class ICanvas
 public:
 	virtual ~ICanvas() = default;
 
-	virtual void DrawLine(const CPoint& from, const CPoint& to, uint32_t lineColor) = 0;
-	virtual void FillPolygon(const std::vector<CPoint>& points, uint32_t fillColor) = 0;
-	virtual void DrawCircle(const CPoint& center, double radius, uint32_t lineColor) = 0;
-	virtual void FillCircle(const CPoint& center, double radius, uint32_t fillColor) = 0;
+	virtual void DrawLine(const Point& from, const Point& to, uint32_t lineColor) = 0;
+	virtual void FillPolygon(const std::vector<Point>& points, uint32_t fillColor) = 0;
+	virtual void DrawCircle(const Point& center, double radius, uint32_t lineColor) = 0;
+	virtual void FillCircle(const Point& center, double radius, uint32_t fillColor) = 0;
 };

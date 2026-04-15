@@ -1,19 +1,19 @@
 #pragma once
 #include "./ISolidShape.h"
-#include "./CPoint.h"
+#include "./Point.h"
 
-class CCircle : public ISolidShape
+class Circle : public ISolidShape
 {
 public:
-	CCircle(CPoint center, double radius, uint32_t outlineColor, uint32_t fillColor);
+	Circle(Point center, double radius, uint32_t outlineColor, uint32_t fillColor);
 	uint32_t GetOutlineColor() const;
 	uint32_t GetFillColor() const override;
-	CPoint GetCenter() const;
+	Point GetCenter() const;
 	double GetRadius() const;
 	void Draw(ICanvas& canvas) const override;
 
 private:
-	CPoint m_center;
+	Point m_center;
 	double m_radius;
 	uint32_t m_outlineColor;
 	uint32_t m_fillColor;
