@@ -23,7 +23,6 @@ public:
     unsigned GetYear()const;
     WeekDay GetWeekDay()const;
 
-
 	Date& operator+=(int days);
 	Date& operator-=(int days);
 	Date operator+(int days) const;
@@ -31,6 +30,15 @@ public:
 	int operator-(const Date& other) const;
 	Date& operator++();
 	Date& operator--();
+	Date operator++(int);
+	Date operator--(int);
+
+	bool operator==(const Date& other) const;
+	bool operator!=(const Date& other) const;
+	bool operator<(const Date& other) const;
+	bool operator>(const Date& other) const;
+	bool operator<=(const Date& other) const;
+	bool operator>=(const Date& other) const;
 
 private:
 	struct DateDMY

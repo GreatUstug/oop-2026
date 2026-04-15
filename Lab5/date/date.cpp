@@ -31,11 +31,7 @@ Date::Date(unsigned day, Month month, unsigned year)
 
 Date::Date(unsigned timestamp)
 {
-	// TODO: валидаци€, что timestamp не выходит за пределы 31.12.9999
-	// ѕока просто провер€ем, что timestamp не слишком большой
-	const unsigned MAX_ESTIMATED_TIMESTAMP = 3000000; // ¬ременна€ заглушка
-
-	if (timestamp > MAX_ESTIMATED_TIMESTAMP)
+	if ( timestamp < MIN_DAYS || timestamp > MAX_DAYS)
 	{
 		throw std::out_of_range("Timestamp out of range");
 	}
@@ -210,3 +206,47 @@ Date& Date::operator--()
 {
 	return *this -= 1;
 };
+
+Date Date::operator++(int)
+{
+	Date temp = *this;
+	++(*this);
+	return temp;
+}
+
+Date Date::operator--(int)
+{
+	Date temp = *this;
+	--(*this);
+	return temp;
+}
+
+bool Date::operator==(const Date& other) const
+{
+	return m_timestamp == other.m_timestamp;
+}
+
+bool Date::operator!=(const Date& other) const
+{
+	return !(*this == other);
+}
+
+bool Date::operator<(const Date& other) const
+{
+	return m_timestamp < other.m_timestamp;
+}
+
+bool Date::operator>(const Date& other) const
+{
+	return other < *this;
+}
+
+bool Date::operator<=(const Date& other) const
+{
+	return !(other < *this);
+}
+
+bool Date::operator>=(const Date& other) const
+{
+	return !(*this < other);
+}
