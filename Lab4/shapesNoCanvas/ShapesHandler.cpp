@@ -46,6 +46,7 @@ void PrintMaxAreaShape(const Shapes& shapes);
 void PrintMinPerimeterShape(const Shapes& shapes);
 void PrintShapeInfo(const IShape* shape, const std::string& title);
 
+// в нейминг поменять на глаголы
 void ShapesHandler(std::istream& input = std::cin)
 {
 	Handlers handlers = InitShapeHandlers();

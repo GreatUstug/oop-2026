@@ -4,8 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <sstream>
-
-// Подключаем тестируемые классы
+#include <fstream>
 #include "../shapesNoCanvas/Objects/CPoint.h"
 #include "../shapesNoCanvas/Objects/CLineSegment.h"
 #include "../shapesNoCanvas/Objects/CRectangle.h"
@@ -13,18 +12,12 @@
 #include "../shapesNoCanvas/Objects/CTriangle.h"
 #include "../shapesNoCanvas/Objects/IShape.h"
 
-// ============================================================================
-// Вспомогательные функции
-// ============================================================================
 
 bool ContainsSubstring(const std::string& str, const std::string& substr)
 {
     return str.find(substr) != std::string::npos;
 }
 
-// ============================================================================
-// Тесты CPoint
-// ============================================================================
 
 TEST(CPointTest, DefaultConstructor)
 {
@@ -40,9 +33,6 @@ TEST(CPointTest, ParameterConstructor)
     EXPECT_DOUBLE_EQ(p.y, -2.1);
 }
 
-// ============================================================================
-// Тесты CLineSegment
-// ============================================================================
 
 TEST(CLineSegmentTest, AreaIsZero)
 {
@@ -85,10 +75,6 @@ TEST(CLineSegmentTest, ToString)
     EXPECT_TRUE(ContainsSubstring(str, "length=2.83"));
     EXPECT_TRUE(ContainsSubstring(str, "outlineColor=#aabbcc"));
 }
-
-// ============================================================================
-// Тесты CRectangle
-// ============================================================================
 
 TEST(CRectangleTest, Dimensions)
 {
@@ -137,10 +123,6 @@ TEST(CRectangleTest, ToString)
     EXPECT_TRUE(ContainsSubstring(str, "perimeter=16.00"));
 }
 
-// ============================================================================
-// Тесты CCircle
-// ============================================================================
-
 TEST(CCircleTest, GetCenterAndRadius)
 {
     CCircle circle(CPoint(10, -5), 7.5, 0xFF0000, 0x00FF00);
@@ -179,10 +161,6 @@ TEST(CCircleTest, ToString)
     EXPECT_TRUE(ContainsSubstring(str, "fillColor=#ddeeff"));
 }
 
-// ============================================================================
-// Тесты CTriangle
-// ============================================================================
-
 TEST(CTriangleTest, AreaRightTriangle)
 {
     CTriangle tri(CPoint(0, 0), CPoint(3, 0), CPoint(0, 4), 0xFF0000, 0x00FF00);
@@ -197,7 +175,6 @@ TEST(CTriangleTest, PerimeterRightTriangle)
 
 TEST(CTriangleTest, AreaEquilateral)
 {
-    // Равносторонний треугольник со стороной 2
     CTriangle tri(CPoint(0, 0), CPoint(2, 0), CPoint(1, 1.7320508075688772), 0xFF0000, 0x00FF00);
     EXPECT_NEAR(tri.GetArea(), 1.7320508075688772, 1e-6);
 }
@@ -240,10 +217,6 @@ TEST(CTriangleTest, ToString)
     EXPECT_TRUE(ContainsSubstring(str, "area=0.50"));
     EXPECT_TRUE(ContainsSubstring(str, "perimeter=3.41"));
 }
-
-// ============================================================================
-// Тесты полиморфизма (работа через указатель IShape)
-// ============================================================================
 
 TEST(PolymorphismTest, RectangleViaBasePointer)
 {
@@ -288,24 +261,16 @@ TEST(PolymorphismTest, LineViaBasePointer)
     EXPECT_TRUE(ContainsSubstring(shape->ToString(), "LineSegment"));
 }
 
-// ============================================================================
-// Тесты для поиска фигуры с максимальной площадью
-// ============================================================================
-
 TEST(MaxAreaTest, FindMaxAreaAmongShapes)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    // Линия (площадь 0)
     shapes.push_back(std::make_unique<CLineSegment>(CPoint(0, 0), CPoint(100, 0), 0));
 
-    // Круг радиусом 1 (площадь ~3.14)
     shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 1.0, 0, 0));
 
-    // Прямоугольник 10x10 (площадь 100)
     shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 10), CPoint(10, 0), 0, 0));
 
-    // Треугольник (площадь 6)
     shapes.push_back(std::make_unique<CTriangle>(CPoint(0, 0), CPoint(3, 0), CPoint(0, 4), 0, 0));
 
     auto maxIt = std::max_element(shapes.begin(), shapes.end(),
@@ -322,9 +287,9 @@ TEST(MaxAreaTest, CircleHasLargestArea)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 5), CPoint(2, 0), 0, 0)); // площадь 10
-    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 2.0, 0, 0)); // площадь ~12.57
-    shapes.push_back(std::make_unique<CTriangle>(CPoint(0, 0), CPoint(4, 0), CPoint(0, 3), 0, 0)); // площадь 6
+    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 5), CPoint(2, 0), 0, 0));
+    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 2.0, 0, 0));
+    shapes.push_back(std::make_unique<CTriangle>(CPoint(0, 0), CPoint(4, 0), CPoint(0, 3), 0, 0)); 
 
     auto maxIt = std::max_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) { return a->GetArea() < b->GetArea(); });
@@ -344,21 +309,14 @@ TEST(MaxAreaTest, SingleShape)
     EXPECT_NEAR((*maxIt)->GetArea(), 78.53981633974483, 1e-9);
 }
 
-// ============================================================================
-// Тесты для поиска фигуры с минимальным периметром
-// ============================================================================
-
 TEST(MinPerimeterTest, FindMinPerimeterAmongShapes)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    // Большая линия (периметр 100)
     shapes.push_back(std::make_unique<CLineSegment>(CPoint(0, 0), CPoint(100, 0), 0));
 
-    // Маленький круг (периметр ~6.28)
     shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 1.0, 0, 0));
 
-    // Прямоугольник (периметр 24)
     shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 8), CPoint(4, 0), 0, 0));
 
     auto minIt = std::min_element(shapes.begin(), shapes.end(),
@@ -375,9 +333,9 @@ TEST(MinPerimeterTest, LineHasSmallestPerimeter)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 10.0, 0, 0)); // периметр ~62.8
-    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 10), CPoint(5, 0), 0, 0)); // периметр 30
-    shapes.push_back(std::make_unique<CLineSegment>(CPoint(0, 0), CPoint(1, 0), 0)); // периметр 1
+    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 10.0, 0, 0)); // ~62.8
+    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 10), CPoint(5, 0), 0, 0)); // 30
+    shapes.push_back(std::make_unique<CLineSegment>(CPoint(0, 0), CPoint(1, 0), 0)); // 1
 
     auto minIt = std::min_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) { return a->GetPerimeter() < b->GetPerimeter(); });
@@ -398,10 +356,6 @@ TEST(MinPerimeterTest, SingleShape)
     EXPECT_DOUBLE_EQ((*minIt)->GetPerimeter(), 30.0);
 }
 
-// ============================================================================
-// Тесты граничных случаев
-// ============================================================================
-
 TEST(EdgeCasesTest, NegativeCoordinatesRectangle)
 {
     CRectangle rect(CPoint(-10, 5), CPoint(-5, -5), 0, 0);
@@ -414,7 +368,7 @@ TEST(EdgeCasesTest, NegativeCoordinatesTriangle)
 {
     CTriangle tri(CPoint(-5, -5), CPoint(5, -5), CPoint(0, 5), 0, 0);
     EXPECT_GT(tri.GetArea(), 0.0);
-    EXPECT_DOUBLE_EQ(tri.GetArea(), 50.0); // основание 10, высота 10
+    EXPECT_DOUBLE_EQ(tri.GetArea(), 50.0); // осн 10, выc 10
 }
 
 TEST(EdgeCasesTest, VerySmallCircle)
@@ -434,13 +388,8 @@ TEST(EdgeCasesTest, EmptyShapesVector)
     EXPECT_EQ(maxIt, shapes.end());
 }
 
-// ============================================================================
-// Интеграционные тесты (формат ввода)
-// ============================================================================
-
 TEST(IntegrationTest, ParseRectangleCommand)
 {
-    // Эмуляция команды: rectangle 10 20 30 40 FF0000 00FF00
     std::string command = "rectangle 10 20 30 40 FF0000 00FF00";
     std::istringstream iss(command);
 
@@ -464,7 +413,6 @@ TEST(IntegrationTest, ParseRectangleCommand)
 
 TEST(IntegrationTest, ParseCircleCommand)
 {
-    // Эмуляция команды: circle 100 100 50 FF0000 00FF00
     std::string command = "circle 100 100 50 FF0000 00FF00";
     std::istringstream iss(command);
 
@@ -485,7 +433,6 @@ TEST(IntegrationTest, ParseCircleCommand)
 
 TEST(IntegrationTest, ParseTriangleCommand)
 {
-    // Эмуляция команды: triangle 0 0 100 0 50 100 FF0000 00FF00
     std::string command = "triangle 0 0 100 0 50 100 FF0000 00FF00";
     std::istringstream iss(command);
 
@@ -509,7 +456,6 @@ TEST(IntegrationTest, ParseTriangleCommand)
 
 TEST(IntegrationTest, ParseLineCommand)
 {
-    // Эмуляция команды: line 0 0 100 100 FF0000
     std::string command = "line 0 0 100 100 FF0000";
     std::istringstream iss(command);
 
@@ -535,3 +481,5 @@ int main(int argc, char** argv)
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }
+
+//на неправильный ввод вывод а также пограничные случаи. неполные тесты

@@ -1,11 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36930.0 d17.14
+VisualStudioVersion = 17.14.36930.0
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "shapes", "shapes.vcxproj", "{24A50302-2E97-494E-992A-52E5E862CACC}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "shapesNoCanvas", "shapes.vcxproj", "{24A50302-2E97-494E-992A-52E5E862CACC}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "test", "..\test\test\test.vcxproj", "{6EED6C78-67AD-4691-92A6-0F3E6960C15F}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "testNoCanvas", "..\testNoCanvas\testNoCanvas.vcxproj", "{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,14 +23,14 @@ Global
 		{24A50302-2E97-494E-992A-52E5E862CACC}.Release|x64.Build.0 = Release|x64
 		{24A50302-2E97-494E-992A-52E5E862CACC}.Release|x86.ActiveCfg = Release|Win32
 		{24A50302-2E97-494E-992A-52E5E862CACC}.Release|x86.Build.0 = Release|Win32
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Debug|x64.ActiveCfg = Debug|x64
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Debug|x64.Build.0 = Debug|x64
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Debug|x86.ActiveCfg = Debug|Win32
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Debug|x86.Build.0 = Debug|Win32
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Release|x64.ActiveCfg = Release|x64
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Release|x64.Build.0 = Release|x64
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Release|x86.ActiveCfg = Release|Win32
-		{6EED6C78-67AD-4691-92A6-0F3E6960C15F}.Release|x86.Build.0 = Release|Win32
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Debug|x64.ActiveCfg = Debug|x64
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Debug|x64.Build.0 = Debug|x64
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Debug|x86.ActiveCfg = Debug|Win32
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Debug|x86.Build.0 = Debug|Win32
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Release|x64.ActiveCfg = Release|x64
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Release|x64.Build.0 = Release|x64
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Release|x86.ActiveCfg = Release|Win32
+		{FCDF514C-C5BF-4E09-A1ED-ACC3C8F201B4}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
