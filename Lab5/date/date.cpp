@@ -1,20 +1,66 @@
-// date.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
+#include "Date.h"
+#include <stdexcept>
 
-#include <iostream>
-
-int main()
+Date::Date()
+	: m_timestamp(0) 
 {
-    std::cout << "Hello World!\n";
+};
+
+Date::Date(unsigned day, Month month, unsigned year)
+	: m_timestamp(0) 
+{
+	if (year < 1970 || 9999 < year)
+	{
+		throw std::out_of_range("Year out of range");
+	}
+
+	int monthInt = static_cast<int>(month);
+	if (monthInt < 1 || monthInt > 12)
+	{
+		throw std::out_of_range("Month out of range");
+	}
+
+	unsigned maxDay = DaysInMonth(month, year);
+	if (day < 1 || day > maxDay)
+	{
+		throw std::out_of_range("Day out of range");
+	}
+	m_timestamp = 0;
+};
+
+bool Date::IsLeapYear(unsigned year)
+{
+	return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
-
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+unsigned Date::DaysInMonth(Month month, unsigned year)
+{
+	switch (month)
+	{
+	case Month::JANUARY:
+		return 31;
+	case Month::FEBRUARY:
+		return IsLeapYear(year) ? 29 : 28;
+	case Month::MARCH:
+		return 31;
+	case Month::APRIL:
+		return 30;
+	case Month::MAY:
+		return 31;
+	case Month::JUNE:
+		return 30;
+	case Month::JULY:
+		return 31;
+	case Month::AUGUST:
+		return 31;
+	case Month::SEPTEMBER:
+		return 30;
+	case Month::OCTOBER:
+		return 31;
+	case Month::NOVEMBER:
+		return 30;
+	case Month::DECEMBER:
+		return 31;
+	}
+	return 0;
+}
