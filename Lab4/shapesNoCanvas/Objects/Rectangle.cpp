@@ -1,8 +1,8 @@
 #include <format>
 #include <vector>
-#include "./CRectangle.h"
+#include "./Rectangle.h"
 
-CRectangle::CRectangle(CPoint leftTop, CPoint rightBottom, uint32_t outlineColor, uint32_t fillColor)
+Rectangle::Rectangle(Point leftTop, Point rightBottom, uint32_t outlineColor, uint32_t fillColor)
 	: m_leftTop(std::move(leftTop))
 	, m_rightBottom(std::move(rightBottom))
 	, m_outlineColor(outlineColor)
@@ -10,48 +10,48 @@ CRectangle::CRectangle(CPoint leftTop, CPoint rightBottom, uint32_t outlineColor
 {
 }
 
-uint32_t CRectangle::GetOutlineColor() const 
+uint32_t Rectangle::GetOutlineColor() const 
 {
 	return m_outlineColor;
 };
 
-uint32_t CRectangle::GetFillColor() const 
+uint32_t Rectangle::GetFillColor() const 
 {
 	return m_fillColor;
 };
 
-CPoint CRectangle::GetLeftTop() const 
+Point Rectangle::GetLeftTop() const 
 {
 
 	return m_leftTop;
 };
 
-CPoint CRectangle::GetRightBottom() const 
+Point Rectangle::GetRightBottom() const 
 {
 	return m_rightBottom;
 };
 
-double CRectangle::GetWidth() const 
+double Rectangle::GetWidth() const 
 {
 	return m_rightBottom.x - m_leftTop.x;
 };
 
-double CRectangle::GetHeight() const 
+double Rectangle::GetHeight() const 
 {
 	return m_leftTop.y - m_rightBottom.y;
 };
 
-double CRectangle::GetArea() const 
+double Rectangle::GetArea() const 
 {
 	return GetWidth() * GetHeight();
 };
 
-double CRectangle::GetPerimeter() const 
+double Rectangle::GetPerimeter() const 
 {
 	return 2 * (GetWidth() + GetHeight());
 };
 
-std::string CRectangle::ToString() const
+std::string Rectangle::ToString() const
 {
 	return std::format("Rectangle: leftTop=({}, {}), rightBottom=({}, {}), width={:.2f}, height={:.2f}, area={:.2f}, perimeter={:.2f}, outlineColor=#{:06x}, fillColor=#{:06x}",
 		m_leftTop.x, m_leftTop.y,

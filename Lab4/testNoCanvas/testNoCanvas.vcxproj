@@ -103,10 +103,10 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\shapesNoCanvas\Objects\CCircle.cpp" />
-    <ClCompile Include="..\shapesNoCanvas\Objects\CLineSegment.cpp" />
-    <ClCompile Include="..\shapesNoCanvas\Objects\CRectangle.cpp" />
-    <ClCompile Include="..\shapesNoCanvas\Objects\CTriangle.cpp" />
+    <ClCompile Include="..\shapesNoCanvas\Objects\Circle.cpp" />
+    <ClCompile Include="..\shapesNoCanvas\Objects\LineSegment.cpp" />
+    <ClCompile Include="..\shapesNoCanvas\Objects\Rectangle.cpp" />
+    <ClCompile Include="..\shapesNoCanvas\Objects\Triangle.cpp" />
     <ClCompile Include="..\shapesNoCanvas\ShapesHandler.cpp" />
     <ClCompile Include="test.cpp" />
     <ClCompile Include="pch.cpp">

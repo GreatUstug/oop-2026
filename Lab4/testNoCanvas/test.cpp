@@ -5,11 +5,11 @@
 #include <algorithm>
 #include <sstream>
 #include <fstream>
-#include "../shapesNoCanvas/Objects/CPoint.h"
-#include "../shapesNoCanvas/Objects/CLineSegment.h"
-#include "../shapesNoCanvas/Objects/CRectangle.h"
-#include "../shapesNoCanvas/Objects/CCircle.h"
-#include "../shapesNoCanvas/Objects/CTriangle.h"
+#include "../shapesNoCanvas/Objects/Point.h"
+#include "../shapesNoCanvas/Objects/LineSegment.h"
+#include "../shapesNoCanvas/Objects/Rectangle.h"
+#include "../shapesNoCanvas/Objects/Circle.h"
+#include "../shapesNoCanvas/Objects/Triangle.h"
 #include "../shapesNoCanvas/Objects/IShape.h"
 
 
@@ -21,14 +21,14 @@ bool ContainsSubstring(const std::string& str, const std::string& substr)
 
 TEST(CPointTest, DefaultConstructor)
 {
-    CPoint p;
+    Point p;
     EXPECT_DOUBLE_EQ(p.x, 0.0);
     EXPECT_DOUBLE_EQ(p.y, 0.0);
 }
 
 TEST(CPointTest, ParameterConstructor)
 {
-    CPoint p(3.5, -2.1);
+    Point p(3.5, -2.1);
     EXPECT_DOUBLE_EQ(p.x, 3.5);
     EXPECT_DOUBLE_EQ(p.y, -2.1);
 }
@@ -36,27 +36,27 @@ TEST(CPointTest, ParameterConstructor)
 
 TEST(CLineSegmentTest, AreaIsZero)
 {
-    CLineSegment line(CPoint(0, 0), CPoint(5, 0), 0xFF0000);
+    LineSegment line(Point(0, 0), Point(5, 0), 0xFF0000);
     EXPECT_DOUBLE_EQ(line.GetArea(), 0.0);
 }
 
 TEST(CLineSegmentTest, Perimeter)
 {
-    CLineSegment line(CPoint(0, 0), CPoint(3, 4), 0x00FF00);
+    LineSegment line(Point(0, 0), Point(3, 4), 0x00FF00);
     EXPECT_NEAR(line.GetPerimeter(), 5.0, 1e-9);
 }
 
 TEST(CLineSegmentTest, GetOutlineColor)
 {
-    CLineSegment line(CPoint(0, 0), CPoint(1, 1), 0x123456);
+    LineSegment line(Point(0, 0), Point(1, 1), 0x123456);
     EXPECT_EQ(line.GetOutlineColor(), 0x123456u);
 }
 
 TEST(CLineSegmentTest, GetPoints)
 {
-    CPoint start(1, 2);
-    CPoint end(3, 4);
-    CLineSegment line(start, end, 0xFF0000);
+    Point start(1, 2);
+    Point end(3, 4);
+    LineSegment line(start, end, 0xFF0000);
 
     EXPECT_DOUBLE_EQ(line.GetStartPoint().x, 1.0);
     EXPECT_DOUBLE_EQ(line.GetStartPoint().y, 2.0);
@@ -66,7 +66,7 @@ TEST(CLineSegmentTest, GetPoints)
 
 TEST(CLineSegmentTest, ToString)
 {
-    CLineSegment line(CPoint(1, 2), CPoint(3, 4), 0xAABBCC);
+    LineSegment line(Point(1, 2), Point(3, 4), 0xAABBCC);
     std::string str = line.ToString();
 
     EXPECT_TRUE(ContainsSubstring(str, "LineSegment"));
@@ -78,23 +78,23 @@ TEST(CLineSegmentTest, ToString)
 
 TEST(CRectangleTest, Dimensions)
 {
-    CRectangle rect(CPoint(0, 10), CPoint(5, 0), 0xFF0000, 0x00FF00);
+    Rectangle rect(Point(0, 10), Point(5, 0), 0xFF0000, 0x00FF00);
     EXPECT_DOUBLE_EQ(rect.GetWidth(), 5.0);
     EXPECT_DOUBLE_EQ(rect.GetHeight(), 10.0);
 }
 
 TEST(CRectangleTest, AreaAndPerimeter)
 {
-    CRectangle rect(CPoint(0, 8), CPoint(4, 0), 0xFF0000, 0x00FF00);
+    Rectangle rect(Point(0, 8), Point(4, 0), 0xFF0000, 0x00FF00);
     EXPECT_DOUBLE_EQ(rect.GetArea(), 32.0);
     EXPECT_DOUBLE_EQ(rect.GetPerimeter(), 24.0);
 }
 
 TEST(CRectangleTest, GetCorners)
 {
-    CPoint leftTop(1, 5);
-    CPoint rightBottom(4, 2);
-    CRectangle rect(leftTop, rightBottom, 0xFF0000, 0x00FF00);
+    Point leftTop(1, 5);
+    Point rightBottom(4, 2);
+    Rectangle rect(leftTop, rightBottom, 0xFF0000, 0x00FF00);
 
     EXPECT_DOUBLE_EQ(rect.GetLeftTop().x, 1.0);
     EXPECT_DOUBLE_EQ(rect.GetLeftTop().y, 5.0);
@@ -104,14 +104,14 @@ TEST(CRectangleTest, GetCorners)
 
 TEST(CRectangleTest, GetColors)
 {
-    CRectangle rect(CPoint(0, 0), CPoint(1, 1), 0x111111, 0x222222);
+    Rectangle rect(Point(0, 0), Point(1, 1), 0x111111, 0x222222);
     EXPECT_EQ(rect.GetOutlineColor(), 0x111111u);
     EXPECT_EQ(rect.GetFillColor(), 0x222222u);
 }
 
 TEST(CRectangleTest, ToString)
 {
-    CRectangle rect(CPoint(1, 10), CPoint(4, 5), 0x112233, 0x445566);
+    Rectangle rect(Point(1, 10), Point(4, 5), 0x112233, 0x445566);
     std::string str = rect.ToString();
 
     EXPECT_TRUE(ContainsSubstring(str, "Rectangle"));
@@ -125,7 +125,7 @@ TEST(CRectangleTest, ToString)
 
 TEST(CCircleTest, GetCenterAndRadius)
 {
-    CCircle circle(CPoint(10, -5), 7.5, 0xFF0000, 0x00FF00);
+    Circle circle(Point(10, -5), 7.5, 0xFF0000, 0x00FF00);
     EXPECT_DOUBLE_EQ(circle.GetRadius(), 7.5);
     EXPECT_DOUBLE_EQ(circle.GetCenter().x, 10.0);
     EXPECT_DOUBLE_EQ(circle.GetCenter().y, -5.0);
@@ -133,7 +133,7 @@ TEST(CCircleTest, GetCenterAndRadius)
 
 TEST(CCircleTest, AreaAndPerimeter)
 {
-    CCircle circle(CPoint(0, 0), 2.0, 0xFF0000, 0x00FF00);
+    Circle circle(Point(0, 0), 2.0, 0xFF0000, 0x00FF00);
     const double pi = 3.14159265358979323846;
 
     EXPECT_NEAR(circle.GetArea(), pi * 4.0, 1e-9);
@@ -142,14 +142,14 @@ TEST(CCircleTest, AreaAndPerimeter)
 
 TEST(CCircleTest, GetColors)
 {
-    CCircle circle(CPoint(0, 0), 1.0, 0xAAABBB, 0xCCCDDD);
+    Circle circle(Point(0, 0), 1.0, 0xAAABBB, 0xCCCDDD);
     EXPECT_EQ(circle.GetOutlineColor(), 0xAAABBBu);
     EXPECT_EQ(circle.GetFillColor(), 0xCCCDDDu);
 }
 
 TEST(CCircleTest, ToString)
 {
-    CCircle circle(CPoint(2, 3), 5.0, 0xAABBCC, 0xDDEEFF);
+    Circle circle(Point(2, 3), 5.0, 0xAABBCC, 0xDDEEFF);
     std::string str = circle.ToString();
 
     EXPECT_TRUE(ContainsSubstring(str, "Circle"));
@@ -163,26 +163,26 @@ TEST(CCircleTest, ToString)
 
 TEST(CTriangleTest, AreaRightTriangle)
 {
-    CTriangle tri(CPoint(0, 0), CPoint(3, 0), CPoint(0, 4), 0xFF0000, 0x00FF00);
+    Triangle tri(Point(0, 0), Point(3, 0), Point(0, 4), 0xFF0000, 0x00FF00);
     EXPECT_NEAR(tri.GetArea(), 6.0, 1e-9);
 }
 
 TEST(CTriangleTest, PerimeterRightTriangle)
 {
-    CTriangle tri(CPoint(0, 0), CPoint(3, 0), CPoint(0, 4), 0xFF0000, 0x00FF00);
+    Triangle tri(Point(0, 0), Point(3, 0), Point(0, 4), 0xFF0000, 0x00FF00);
     EXPECT_NEAR(tri.GetPerimeter(), 12.0, 1e-9); // 3 + 4 + 5 = 12
 }
 
 TEST(CTriangleTest, AreaEquilateral)
 {
-    CTriangle tri(CPoint(0, 0), CPoint(2, 0), CPoint(1, 1.7320508075688772), 0xFF0000, 0x00FF00);
+    Triangle tri(Point(0, 0), Point(2, 0), Point(1, 1.7320508075688772), 0xFF0000, 0x00FF00);
     EXPECT_NEAR(tri.GetArea(), 1.7320508075688772, 1e-6);
 }
 
 TEST(CTriangleTest, GetVertices)
 {
-    CPoint v1(1, 2), v2(3, 4), v3(5, 6);
-    CTriangle tri(v1, v2, v3, 0xFF0000, 0x00FF00);
+    Point v1(1, 2), v2(3, 4), v3(5, 6);
+    Triangle tri(v1, v2, v3, 0xFF0000, 0x00FF00);
 
     EXPECT_DOUBLE_EQ(tri.GetVertex1().x, 1.0);
     EXPECT_DOUBLE_EQ(tri.GetVertex1().y, 2.0);
@@ -194,20 +194,20 @@ TEST(CTriangleTest, GetVertices)
 
 TEST(CTriangleTest, GetColors)
 {
-    CTriangle tri(CPoint(0, 0), CPoint(1, 0), CPoint(0, 1), 0x111111, 0x222222);
+    Triangle tri(Point(0, 0), Point(1, 0), Point(0, 1), 0x111111, 0x222222);
     EXPECT_EQ(tri.GetOutlineColor(), 0x111111u);
     EXPECT_EQ(tri.GetFillColor(), 0x222222u);
 }
 
 TEST(CTriangleTest, ZeroAreaTriangle)
 {
-    CTriangle tri(CPoint(0, 0), CPoint(1, 1), CPoint(2, 2), 0xFF0000, 0x00FF00);
+    Triangle tri(Point(0, 0), Point(1, 1), Point(2, 2), 0xFF0000, 0x00FF00);
     EXPECT_NEAR(tri.GetArea(), 0.0, 1e-9);
 }
 
 TEST(CTriangleTest, ToString)
 {
-    CTriangle tri(CPoint(0, 0), CPoint(1, 0), CPoint(0, 1), 0x123456, 0x654321);
+    Triangle tri(Point(0, 0), Point(1, 0), Point(0, 1), 0x123456, 0x654321);
     std::string str = tri.ToString();
 
     EXPECT_TRUE(ContainsSubstring(str, "Triangle"));
@@ -220,8 +220,8 @@ TEST(CTriangleTest, ToString)
 
 TEST(PolymorphismTest, RectangleViaBasePointer)
 {
-    std::unique_ptr<IShape> shape = std::make_unique<CRectangle>(
-        CPoint(0, 10), CPoint(5, 0), 0xFF0000, 0x00FF00);
+    std::unique_ptr<IShape> shape = std::make_unique<Rectangle>(
+        Point(0, 10), Point(5, 0), 0xFF0000, 0x00FF00);
 
     EXPECT_DOUBLE_EQ(shape->GetArea(), 50.0);
     EXPECT_DOUBLE_EQ(shape->GetPerimeter(), 30.0);
@@ -231,8 +231,8 @@ TEST(PolymorphismTest, RectangleViaBasePointer)
 
 TEST(PolymorphismTest, CircleViaBasePointer)
 {
-    std::unique_ptr<IShape> shape = std::make_unique<CCircle>(
-        CPoint(0, 0), 2.0, 0xFF0000, 0x00FF00);
+    std::unique_ptr<IShape> shape = std::make_unique<Circle>(
+        Point(0, 0), 2.0, 0xFF0000, 0x00FF00);
 
     const double pi = 3.14159265358979323846;
     EXPECT_NEAR(shape->GetArea(), pi * 4.0, 1e-9);
@@ -242,8 +242,8 @@ TEST(PolymorphismTest, CircleViaBasePointer)
 
 TEST(PolymorphismTest, TriangleViaBasePointer)
 {
-    std::unique_ptr<IShape> shape = std::make_unique<CTriangle>(
-        CPoint(0, 0), CPoint(3, 0), CPoint(0, 4), 0xFF0000, 0x00FF00);
+    std::unique_ptr<IShape> shape = std::make_unique<Triangle>(
+        Point(0, 0), Point(3, 0), Point(0, 4), 0xFF0000, 0x00FF00);
 
     EXPECT_NEAR(shape->GetArea(), 6.0, 1e-9);
     EXPECT_NEAR(shape->GetPerimeter(), 12.0, 1e-9);
@@ -252,8 +252,8 @@ TEST(PolymorphismTest, TriangleViaBasePointer)
 
 TEST(PolymorphismTest, LineViaBasePointer)
 {
-    std::unique_ptr<IShape> shape = std::make_unique<CLineSegment>(
-        CPoint(0, 0), CPoint(5, 0), 0xFF0000);
+    std::unique_ptr<IShape> shape = std::make_unique<LineSegment>(
+        Point(0, 0), Point(5, 0), 0xFF0000);
 
     EXPECT_DOUBLE_EQ(shape->GetArea(), 0.0);
     EXPECT_NEAR(shape->GetPerimeter(), 5.0, 1e-9);
@@ -265,13 +265,13 @@ TEST(MaxAreaTest, FindMaxAreaAmongShapes)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    shapes.push_back(std::make_unique<CLineSegment>(CPoint(0, 0), CPoint(100, 0), 0));
+    shapes.push_back(std::make_unique<LineSegment>(Point(0, 0), Point(100, 0), 0));
 
-    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 1.0, 0, 0));
+    shapes.push_back(std::make_unique<Circle>(Point(0, 0), 1.0, 0, 0));
 
-    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 10), CPoint(10, 0), 0, 0));
+    shapes.push_back(std::make_unique<Rectangle>(Point(0, 10), Point(10, 0), 0, 0));
 
-    shapes.push_back(std::make_unique<CTriangle>(CPoint(0, 0), CPoint(3, 0), CPoint(0, 4), 0, 0));
+    shapes.push_back(std::make_unique<Triangle>(Point(0, 0), Point(3, 0), Point(0, 4), 0, 0));
 
     auto maxIt = std::max_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) {
@@ -287,9 +287,9 @@ TEST(MaxAreaTest, CircleHasLargestArea)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 5), CPoint(2, 0), 0, 0));
-    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 2.0, 0, 0));
-    shapes.push_back(std::make_unique<CTriangle>(CPoint(0, 0), CPoint(4, 0), CPoint(0, 3), 0, 0)); 
+    shapes.push_back(std::make_unique<Rectangle>(Point(0, 5), Point(2, 0), 0, 0));
+    shapes.push_back(std::make_unique<Circle>(Point(0, 0), 2.0, 0, 0));
+    shapes.push_back(std::make_unique<Triangle>(Point(0, 0), Point(4, 0), Point(0, 3), 0, 0)); 
 
     auto maxIt = std::max_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) { return a->GetArea() < b->GetArea(); });
@@ -300,7 +300,7 @@ TEST(MaxAreaTest, CircleHasLargestArea)
 TEST(MaxAreaTest, SingleShape)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
-    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 5.0, 0, 0));
+    shapes.push_back(std::make_unique<Circle>(Point(0, 0), 5.0, 0, 0));
 
     auto maxIt = std::max_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) { return a->GetArea() < b->GetArea(); });
@@ -313,11 +313,11 @@ TEST(MinPerimeterTest, FindMinPerimeterAmongShapes)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    shapes.push_back(std::make_unique<CLineSegment>(CPoint(0, 0), CPoint(100, 0), 0));
+    shapes.push_back(std::make_unique<LineSegment>(Point(0, 0), Point(100, 0), 0));
 
-    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 1.0, 0, 0));
+    shapes.push_back(std::make_unique<Circle>(Point(0, 0), 1.0, 0, 0));
 
-    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 8), CPoint(4, 0), 0, 0));
+    shapes.push_back(std::make_unique<Rectangle>(Point(0, 8), Point(4, 0), 0, 0));
 
     auto minIt = std::min_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) {
@@ -333,9 +333,9 @@ TEST(MinPerimeterTest, LineHasSmallestPerimeter)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
 
-    shapes.push_back(std::make_unique<CCircle>(CPoint(0, 0), 10.0, 0, 0)); // ~62.8
-    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 10), CPoint(5, 0), 0, 0)); // 30
-    shapes.push_back(std::make_unique<CLineSegment>(CPoint(0, 0), CPoint(1, 0), 0)); // 1
+    shapes.push_back(std::make_unique<Circle>(Point(0, 0), 10.0, 0, 0)); // ~62.8
+    shapes.push_back(std::make_unique<Rectangle>(Point(0, 10), Point(5, 0), 0, 0)); // 30
+    shapes.push_back(std::make_unique<LineSegment>(Point(0, 0), Point(1, 0), 0)); // 1
 
     auto minIt = std::min_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) { return a->GetPerimeter() < b->GetPerimeter(); });
@@ -347,7 +347,7 @@ TEST(MinPerimeterTest, LineHasSmallestPerimeter)
 TEST(MinPerimeterTest, SingleShape)
 {
     std::vector<std::unique_ptr<IShape>> shapes;
-    shapes.push_back(std::make_unique<CRectangle>(CPoint(0, 10), CPoint(5, 0), 0, 0));
+    shapes.push_back(std::make_unique<Rectangle>(Point(0, 10), Point(5, 0), 0, 0));
 
     auto minIt = std::min_element(shapes.begin(), shapes.end(),
         [](const auto& a, const auto& b) { return a->GetPerimeter() < b->GetPerimeter(); });
@@ -358,7 +358,7 @@ TEST(MinPerimeterTest, SingleShape)
 
 TEST(EdgeCasesTest, NegativeCoordinatesRectangle)
 {
-    CRectangle rect(CPoint(-10, 5), CPoint(-5, -5), 0, 0);
+    Rectangle rect(Point(-10, 5), Point(-5, -5), 0, 0);
     EXPECT_DOUBLE_EQ(rect.GetWidth(), 5.0);
     EXPECT_DOUBLE_EQ(rect.GetHeight(), 10.0);
     EXPECT_DOUBLE_EQ(rect.GetArea(), 50.0);
@@ -366,14 +366,14 @@ TEST(EdgeCasesTest, NegativeCoordinatesRectangle)
 
 TEST(EdgeCasesTest, NegativeCoordinatesTriangle)
 {
-    CTriangle tri(CPoint(-5, -5), CPoint(5, -5), CPoint(0, 5), 0, 0);
+    Triangle tri(Point(-5, -5), Point(5, -5), Point(0, 5), 0, 0);
     EXPECT_GT(tri.GetArea(), 0.0);
     EXPECT_DOUBLE_EQ(tri.GetArea(), 50.0); // осн 10, выc 10
 }
 
 TEST(EdgeCasesTest, VerySmallCircle)
 {
-    CCircle circle(CPoint(0, 0), 0.001, 0, 0);
+    Circle circle(Point(0, 0), 0.001, 0, 0);
     EXPECT_GT(circle.GetArea(), 0.0);
     EXPECT_LT(circle.GetArea(), 0.00001);
 }

@@ -1,28 +1,16 @@
-// MockCanvas.h
 #pragma once
-#include "../../shapes/ICanvas.h"
+
 #include <gmock/gmock.h>
 #include <vector>
-#include <string>
-
-struct DrawCommand
-{
-    std::string type;  // "line", "polygon", "circle", "fillCircle"
-    CPoint from;
-    CPoint to;
-    std::vector<CPoint> points;
-    CPoint center;
-    double radius;
-    uint32_t color;
-
-    bool operator==(const DrawCommand& other) const;
-};
+#include "../../shapes/Canvas/ICanvas.h"
+#include "../../shapes/Objects/Point.h"
 
 class MockCanvas : public ICanvas
 {
 public:
-    MOCK_METHOD(void, DrawLine, (const CPoint& from, const CPoint& to, uint32_t lineColor), (override));
-    MOCK_METHOD(void, FillPolygon, (const std::vector<CPoint>& points, uint32_t fillColor), (override));
-    MOCK_METHOD(void, DrawCircle, (const CPoint& center, double radius, uint32_t lineColor), (override));
-    MOCK_METHOD(void, FillCircle, (const CPoint& center, double radius, uint32_t fillColor), (override));
+    // Используем старый синтаксис MOCK_METHOD{N}
+    MOCK_METHOD3(DrawLine, void(const CPoint& from, const CPoint& to, uint32_t lineColor));
+    MOCK_METHOD2(FillPolygon, void(const std::vector<CPoint>& points, uint32_t fillColor));
+    MOCK_METHOD3(DrawCircle, void(const CPoint& center, double radius, uint32_t lineColor));
+    MOCK_METHOD3(FillCircle, void(const CPoint& center, double radius, uint32_t fillColor));
 };

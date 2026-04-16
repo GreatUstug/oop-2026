@@ -1,8 +1,8 @@
 #include <cmath>
 #include <format>
-#include "CTriangle.h"
+#include "Triangle.h"
 
-CTriangle::CTriangle(CPoint v1, CPoint v2, CPoint v3, uint32_t outlineColor, uint32_t fillColor)
+Triangle::Triangle(Point v1, Point v2, Point v3, uint32_t outlineColor, uint32_t fillColor)
 	: m_v1(std::move(v1))
 	, m_v2(std::move(v2))
 	, m_v3(std::move(v3))
@@ -11,39 +11,39 @@ CTriangle::CTriangle(CPoint v1, CPoint v2, CPoint v3, uint32_t outlineColor, uin
 {
 }
 
-uint32_t CTriangle::GetOutlineColor() const 
+uint32_t Triangle::GetOutlineColor() const 
 {
 	return m_outlineColor;
 };
 
-uint32_t CTriangle::GetFillColor() const 
+uint32_t Triangle::GetFillColor() const 
 {
 	return m_fillColor;
 };
 
-CPoint CTriangle::GetVertex1() const 
+Point Triangle::GetVertex1() const 
 {
 	return m_v1;
 };
 
-CPoint CTriangle::GetVertex2() const 
+Point Triangle::GetVertex2() const 
 {
 	return m_v2;
 };
 
-CPoint CTriangle::GetVertex3() const 
+Point Triangle::GetVertex3() const 
 {
 	return m_v3;
 };
 
-double CTriangle::Distance(const CPoint& p1, const CPoint& p2)
+double Triangle::Distance(const Point& p1, const Point& p2)
 {
 	double dx = p2.x - p1.x;
 	double dy = p2.y - p1.y;
 	return std::sqrt(dx * dx + dy * dy);
 }
 
-double CTriangle::GetPerimeter() const
+double Triangle::GetPerimeter() const
 {
 	double side1 = Distance(m_v1, m_v2);
 	double side2 = Distance(m_v2, m_v3);
@@ -51,7 +51,7 @@ double CTriangle::GetPerimeter() const
 	return side1 + side2 + side3;
 }
 
-double CTriangle::GetArea() const
+double Triangle::GetArea() const
 {
 	double side1 = Distance(m_v1, m_v2);
 	double side2 = Distance(m_v2, m_v3);
@@ -61,7 +61,7 @@ double CTriangle::GetArea() const
 	return std::sqrt(s * (s - side1) * (s - side2) * (s - side3));
 }
 
-std::string CTriangle::ToString() const
+std::string Triangle::ToString() const
 {
 	return std::format("Triangle: v1=({}, {}), v2=({}, {}), v3=({}, {}), area={:.2f}, perimeter={:.2f}, outlineColor=#{:06x}, fillColor=#{:06x}",
 		m_v1.x, m_v1.y,

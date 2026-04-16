@@ -1,9 +1,9 @@
 #include "./ShapesHandler.h"
-#include "./Objects/CCircle.h"
-#include "./Objects/CLineSegment.h"
-#include "./Objects/CPoint.h"
-#include "./Objects/CRectangle.h"
-#include "./Objects/CTriangle.h"
+#include "./Objects/Circle.h"
+#include "./Objects/LineSegment.h"
+#include "./Objects/Point.h"
+#include "./Objects/Rectangle.h"
+#include "./Objects/Triangle.h"
 #include "./Objects/IShape.h"
 #include "./Objects/ISolidShape.h"
 #include <functional>
@@ -47,7 +47,7 @@ void PrintMinPerimeterShape(const Shapes& shapes);
 void PrintShapeInfo(const IShape* shape, const std::string& title);
 
 // в нейминг поменять на глаголы
-void ShapesHandler(std::istream& input = std::cin)
+void ShapesHandler(std::istream& input)
 {
 	Handlers handlers = InitShapeHandlers();
 	Shapes shapes;
@@ -98,8 +98,8 @@ ShapeHandler CreateLineHandler()
 		double y2 = ParseDouble(args[3]);
 		uint32_t outlineColor = ParseColor(args[4]);
 
-		return std::make_unique<CLineSegment>(
-			CPoint(x1, y1), CPoint(x2, y2), outlineColor);
+		return std::make_unique<LineSegment>(
+			Point(x1, y1), Point(x2, y2), outlineColor);
 	};
 }
 
@@ -123,7 +123,7 @@ ShapeHandler CreateCircleHandler()
 		uint32_t outlineColor = ParseColor(args[3]);
 		uint32_t fillColor = ParseColor(args[4]);
 
-		return std::make_unique<CCircle>(CPoint(x, y), radius, outlineColor, fillColor);
+		return std::make_unique<Circle>(Point(x, y), radius, outlineColor, fillColor);
 	};
 }
 
@@ -148,10 +148,10 @@ ShapeHandler CreateRectangleHandler()
 		uint32_t outlineColor = ParseColor(args[4]);
 		uint32_t fillColor = ParseColor(args[5]);
 
-		CPoint leftTop(x, y);
-		CPoint rightBottom(x + width, y - height);
+		Point leftTop(x, y);
+		Point rightBottom(x + width, y - height);
 
-		return std::make_unique<CRectangle>(leftTop, rightBottom, outlineColor, fillColor);
+		return std::make_unique<Rectangle>(leftTop, rightBottom, outlineColor, fillColor);
 	};
 }
 
@@ -173,8 +173,8 @@ ShapeHandler CreateTriangleHandler()
 		uint32_t outlineColor = ParseColor(args[6]);
 		uint32_t fillColor = ParseColor(args[7]);
 
-		return std::make_unique<CTriangle>(
-			CPoint(x1, y1), CPoint(x2, y2), CPoint(x3, y3),
+		return std::make_unique<Triangle>(
+			Point(x1, y1), Point(x2, y2), Point(x3, y3),
 			outlineColor, fillColor);
 	};
 }

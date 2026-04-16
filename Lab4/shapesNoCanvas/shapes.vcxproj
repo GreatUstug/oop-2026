@@ -129,19 +129,19 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Objects\CCircle.cpp" />
-    <ClCompile Include="Objects\CLineSegment.cpp" />
-    <ClCompile Include="Objects\CRectangle.cpp" />
-    <ClCompile Include="Objects\CTriangle.cpp" />
+    <ClCompile Include="Objects\Circle.cpp" />
+    <ClCompile Include="Objects\LineSegment.cpp" />
+    <ClCompile Include="Objects\Rectangle.cpp" />
+    <ClCompile Include="Objects\Triangle.cpp" />
     <ClCompile Include="ShapesHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ICanvasDrawable.h" />
-    <ClInclude Include="Objects\CCircle.h" />
-    <ClInclude Include="Objects\CLineSegment.h" />
-    <ClInclude Include="Objects\CPoint.h" />
-    <ClInclude Include="Objects\CRectangle.h" />
-    <ClInclude Include="Objects\CTriangle.h" />
+    <ClInclude Include="Objects\Circle.h" />
+    <ClInclude Include="Objects\LineSegment.h" />
+    <ClInclude Include="Objects\Point.h" />
+    <ClInclude Include="Objects\Rectangle.h" />
+    <ClInclude Include="Objects\Triangle.h" />
     <ClInclude Include="Objects\IShape.h" />
     <ClInclude Include="Objects\ISolidShape.h" />
     <ClInclude Include="ShapesHandler.h" />

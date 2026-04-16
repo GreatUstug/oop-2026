@@ -21,16 +21,16 @@
     <ClCompile Include="ShapesHandler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Objects\CCircle.cpp">
+    <ClCompile Include="Objects\Circle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Objects\CLineSegment.cpp">
+    <ClCompile Include="Objects\LineSegment.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Objects\CRectangle.cpp">
+    <ClCompile Include="Objects\Rectangle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Objects\CTriangle.cpp">
+    <ClCompile Include="Objects\Triangle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -38,19 +38,19 @@
     <ClInclude Include="ShapesHandler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Objects\CCircle.h">
+    <ClInclude Include="Objects\Circle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Objects\CLineSegment.h">
+    <ClInclude Include="Objects\LineSegment.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Objects\CPoint.h">
+    <ClInclude Include="Objects\Point.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Objects\CRectangle.h">
+    <ClInclude Include="Objects\Rectangle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Objects\CTriangle.h">
+    <ClInclude Include="Objects\Triangle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Objects\IShape.h">
