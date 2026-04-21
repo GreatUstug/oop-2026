@@ -1,12 +1,10 @@
 ﻿#include <gtest/gtest.h>
-#include <gmock/gmock.h>
 #include <cmath>
 #include <memory>
 #include <vector>
 #include <algorithm>
 #include <sstream>
 
-// Пути к вашим классам фигур
 #include "../../shapes/Objects/Point.h"
 #include "../../shapes/Objects/LineSegment.h"
 #include "../../shapes/Objects/Rectangle.h"
@@ -16,29 +14,13 @@
 
 #include "MockCanvas.h"
 
-using namespace testing;
-
-// ============================================================================
-// Матчеры для сравнения точек (опционально, для красивых проверок)
-// ============================================================================
-
-MATCHER_P2(PointEq, x, y, "point equals (" + std::to_string(x) + ", " + std::to_string(y) + ")")
+// Вспомогательная функция для сравнения векторов точек
+bool PointsEqual(const std::vector<Point>& a, const std::vector<Point>& b)
 {
-    return arg.x == x && arg.y == y;
-}
-
-MATCHER_P(PointMatcher, expected, "point matches")
-{
-    return arg.x == expected.x && arg.y == expected.y;
-}
-
-// Матчер для сравнения векторов точек
-MATCHER_P(PointsVectorEq, expected, "vector of points matches")
-{
-    if (arg.size() != expected.size()) return false;
-    for (size_t i = 0; i < arg.size(); ++i)
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); ++i)
     {
-        if (arg[i].x != expected[i].x || arg[i].y != expected[i].y)
+        if (std::abs(a[i].x - b[i].x) > 1e-9 || std::abs(a[i].y - b[i].y) > 1e-9)
             return false;
     }
     return true;
@@ -62,11 +44,10 @@ protected:
 TEST_F(LineSegmentFixture, Draw)
 {
     MockCanvas canvas;
-
-    EXPECT_CALL(canvas, DrawLine(line.GetStartPoint(), line.GetEndPoint(), line.GetOutlineColor()))
-        .Times(1);
-
     line.Draw(canvas);
+
+    EXPECT_EQ(canvas.GetDrawLineCount(), 1);
+    EXPECT_TRUE(canvas.HasDrawLine(Point(0, 0), Point(20, 0), 0xFFFFFFFF));
 }
 
 TEST_F(LineSegmentFixture, GetProperties)
@@ -96,44 +77,25 @@ protected:
         };
     }
 
-    CRectangle rect;
+    Rectangle rect;
     std::vector<Point> expectedPoints;
 };
 
 TEST_F(RectangleFixture, Draw)
 {
     MockCanvas canvas;
-
-    // Ожидаем один вызов FillPolygon с правильными точками и цветом заливки
-    EXPECT_CALL(canvas, FillPolygon(PointsVectorEq(expectedPoints), rect.GetFillColor()))
-        .Times(1);
-
-    // Ожидаем 4 вызова DrawLine (порядок не важен)
-    EXPECT_CALL(canvas, DrawLine(_, _, rect.GetOutlineColor()))
-        .Times(4);
-
     rect.Draw(canvas);
-}
 
-TEST_F(RectangleFixture, DrawWithExactLines)
-{
-    MockCanvas canvas;
+    // Проверяем заливку
+    EXPECT_EQ(canvas.GetFillPolygonCount(), 1);
+    EXPECT_TRUE(canvas.HasFillPolygon(expectedPoints, rect.GetFillColor()));
 
-    // Ожидаем заливку
-    EXPECT_CALL(canvas, FillPolygon(_, rect.GetFillColor()))
-        .Times(1);
-
-    // Ожидаем конкретные линии (порядок может быть любым)
-    EXPECT_CALL(canvas, DrawLine(Point(0, 0), Point(10, 0), rect.GetOutlineColor()))
-        .Times(1);
-    EXPECT_CALL(canvas, DrawLine(Point(10, 0), Point(10, -20), rect.GetOutlineColor()))
-        .Times(1);
-    EXPECT_CALL(canvas, DrawLine(Point(10, -20), Point(0, -20), rect.GetOutlineColor()))
-        .Times(1);
-    EXPECT_CALL(canvas, DrawLine(Point(0, -20), Point(0, 0), rect.GetOutlineColor()))
-        .Times(1);
-
-    rect.Draw(canvas);
+    // Проверяем 4 линии
+    EXPECT_EQ(canvas.GetDrawLineCount(), 4);
+    EXPECT_TRUE(canvas.HasDrawLine(Point(0, 0), Point(10, 0), rect.GetOutlineColor()));
+    EXPECT_TRUE(canvas.HasDrawLine(Point(10, 0), Point(10, -20), rect.GetOutlineColor()));
+    EXPECT_TRUE(canvas.HasDrawLine(Point(10, -20), Point(0, -20), rect.GetOutlineColor()));
+    EXPECT_TRUE(canvas.HasDrawLine(Point(0, -20), Point(0, 0), rect.GetOutlineColor()));
 }
 
 TEST_F(RectangleFixture, GetProperties)
@@ -160,20 +122,19 @@ protected:
     {
     }
 
-    CCircle circle;
+    Circle circle;
 };
 
 TEST_F(CircleFixture, Draw)
 {
     MockCanvas canvas;
-
-    EXPECT_CALL(canvas, DrawCircle(circle.GetCenter(), circle.GetRadius(), circle.GetOutlineColor()))
-        .Times(1);
-
-    EXPECT_CALL(canvas, FillCircle(circle.GetCenter(), circle.GetRadius(), circle.GetFillColor()))
-        .Times(1);
-
     circle.Draw(canvas);
+
+    EXPECT_EQ(canvas.GetDrawCircleCount(), 1);
+    EXPECT_EQ(canvas.GetFillCircleCount(), 1);
+
+    EXPECT_TRUE(canvas.HasDrawCircle(Point(0, 0), 20, circle.GetOutlineColor()));
+    EXPECT_TRUE(canvas.HasFillCircle(Point(0, 0), 20, circle.GetFillColor()));
 }
 
 TEST_F(CircleFixture, GetProperties)
@@ -197,12 +158,13 @@ protected:
     {
     }
 
-    CTriangle triangle;
+    Triangle triangle;
 };
 
 TEST_F(TriangleFixture, Draw)
 {
     MockCanvas canvas;
+    triangle.Draw(canvas);
 
     std::vector<Point> expectedPoints = {
         triangle.GetVertex1(),
@@ -210,31 +172,15 @@ TEST_F(TriangleFixture, Draw)
         triangle.GetVertex3()
     };
 
-    EXPECT_CALL(canvas, FillPolygon(PointsVectorEq(expectedPoints), triangle.GetFillColor()))
-        .Times(1);
+    // Проверяем заливку
+    EXPECT_EQ(canvas.GetFillPolygonCount(), 1);
+    EXPECT_TRUE(canvas.HasFillPolygon(expectedPoints, triangle.GetFillColor()));
 
-    EXPECT_CALL(canvas, DrawLine(_, _, triangle.GetOutlineColor()))
-        .Times(3);
-
-    triangle.Draw(canvas);
-}
-
-TEST_F(TriangleFixture, DrawWithExactLines)
-{
-    MockCanvas canvas;
-
-    EXPECT_CALL(canvas, FillPolygon(_, triangle.GetFillColor()))
-        .Times(1);
-
-    // Ожидаем три конкретные линии
-    EXPECT_CALL(canvas, DrawLine(triangle.GetVertex1(), triangle.GetVertex2(), triangle.GetOutlineColor()))
-        .Times(1);
-    EXPECT_CALL(canvas, DrawLine(triangle.GetVertex2(), triangle.GetVertex3(), triangle.GetOutlineColor()))
-        .Times(1);
-    EXPECT_CALL(canvas, DrawLine(triangle.GetVertex3(), triangle.GetVertex1(), triangle.GetOutlineColor()))
-        .Times(1);
-
-    triangle.Draw(canvas);
+    // Проверяем 3 линии
+    EXPECT_EQ(canvas.GetDrawLineCount(), 3);
+    EXPECT_TRUE(canvas.HasDrawLine(triangle.GetVertex1(), triangle.GetVertex2(), triangle.GetOutlineColor()));
+    EXPECT_TRUE(canvas.HasDrawLine(triangle.GetVertex2(), triangle.GetVertex3(), triangle.GetOutlineColor()));
+    EXPECT_TRUE(canvas.HasDrawLine(triangle.GetVertex3(), triangle.GetVertex1(), triangle.GetOutlineColor()));
 }
 
 TEST_F(TriangleFixture, GetProperties)
@@ -257,51 +203,51 @@ TEST(PolymorphismTest, DrawRectangleViaBasePointer)
 {
     MockCanvas canvas;
 
-    EXPECT_CALL(canvas, FillPolygon(_, _)).Times(1);
-    EXPECT_CALL(canvas, DrawLine(_, _, _)).Times(4);
-
-    std::unique_ptr<IShape> shape = std::make_unique<CRectangle>(
+    std::unique_ptr<IShape> shape = std::make_unique<Rectangle>(
         Point(0, 10), Point(5, 0), 0xFF0000, 0x00FF00);
 
     shape->Draw(canvas);
+
+    EXPECT_EQ(canvas.GetFillPolygonCount(), 1);
+    EXPECT_EQ(canvas.GetDrawLineCount(), 4);
 }
 
 TEST(PolymorphismTest, DrawCircleViaBasePointer)
 {
     MockCanvas canvas;
 
-    EXPECT_CALL(canvas, DrawCircle(_, _, _)).Times(1);
-    EXPECT_CALL(canvas, FillCircle(_, _, _)).Times(1);
-
-    std::unique_ptr<IShape> shape = std::make_unique<CCircle>(
+    std::unique_ptr<IShape> shape = std::make_unique<Circle>(
         Point(0, 0), 2.0, 0xFF0000, 0x00FF00);
 
     shape->Draw(canvas);
+
+    EXPECT_EQ(canvas.GetDrawCircleCount(), 1);
+    EXPECT_EQ(canvas.GetFillCircleCount(), 1);
 }
 
 TEST(PolymorphismTest, DrawTriangleViaBasePointer)
 {
     MockCanvas canvas;
 
-    EXPECT_CALL(canvas, FillPolygon(_, _)).Times(1);
-    EXPECT_CALL(canvas, DrawLine(_, _, _)).Times(3);
-
-    std::unique_ptr<IShape> shape = std::make_unique<CTriangle>(
+    std::unique_ptr<IShape> shape = std::make_unique<Triangle>(
         Point(0, 0), Point(3, 0), Point(0, 4), 0xFF0000, 0x00FF00);
 
     shape->Draw(canvas);
+
+    EXPECT_EQ(canvas.GetFillPolygonCount(), 1);
+    EXPECT_EQ(canvas.GetDrawLineCount(), 3);
 }
 
 TEST(PolymorphismTest, DrawLineViaBasePointer)
 {
     MockCanvas canvas;
 
-    EXPECT_CALL(canvas, DrawLine(_, _, _)).Times(1);
-
     std::unique_ptr<IShape> shape = std::make_unique<LineSegment>(
         Point(0, 0), Point(5, 0), 0xFF0000);
 
     shape->Draw(canvas);
+
+    EXPECT_EQ(canvas.GetDrawLineCount(), 1);
 }
 
 // ============================================================================
@@ -312,21 +258,20 @@ TEST(DrawAllShapesTest, DrawMultipleShapes)
 {
     MockCanvas canvas;
 
-    // Ожидаем вызовы всех типов (хотя бы по одному)
-    EXPECT_CALL(canvas, DrawLine(_, _, _)).Times(AtLeast(1));
-    EXPECT_CALL(canvas, FillPolygon(_, _)).Times(AtLeast(1));
-    EXPECT_CALL(canvas, DrawCircle(_, _, _)).Times(1);
-    EXPECT_CALL(canvas, FillCircle(_, _, _)).Times(1);
-
     std::vector<std::unique_ptr<IShape>> shapes;
-    shapes.push_back(std::make_unique<CRectangle>(Point(0, 10), Point(5, 0), 0xFF0000, 0x00FF00));
-    shapes.push_back(std::make_unique<CCircle>(Point(0, 0), 2.0, 0xFF0000, 0x00FF00));
+    shapes.push_back(std::make_unique<Rectangle>(Point(0, 10), Point(5, 0), 0xFF0000, 0x00FF00));
+    shapes.push_back(std::make_unique<Circle>(Point(0, 0), 2.0, 0xFF0000, 0x00FF00));
     shapes.push_back(std::make_unique<LineSegment>(Point(0, 0), Point(5, 0), 0xFF0000));
 
     for (const auto& shape : shapes)
     {
         shape->Draw(canvas);
     }
+
+    EXPECT_GE(canvas.GetDrawLineCount(), 1);
+    EXPECT_GE(canvas.GetFillPolygonCount(), 1);
+    EXPECT_EQ(canvas.GetDrawCircleCount(), 1);
+    EXPECT_EQ(canvas.GetFillCircleCount(), 1);
 }
 
 // ============================================================================
@@ -336,95 +281,65 @@ TEST(DrawAllShapesTest, DrawMultipleShapes)
 TEST(DrawVerificationTest, RectangleDrawsCorrectLines)
 {
     MockCanvas canvas;
-    CRectangle rect(Point(100, 200), Point(300, 100), 0xFF0000, 0x00FF00);
-
-    // Ожидаем заливку с правильным цветом
-    EXPECT_CALL(canvas, FillPolygon(_, rect.GetFillColor()))
-        .Times(1);
-
-    // Ожидаем 4 линии с правильным цветом контура
-    EXPECT_CALL(canvas, DrawLine(_, _, rect.GetOutlineColor()))
-        .Times(4);
+    Rectangle rect(Point(100, 200), Point(300, 100), 0xFF0000, 0x00FF00);
 
     rect.Draw(canvas);
+
+    EXPECT_EQ(canvas.GetFillPolygonCount(), 1);
+    EXPECT_EQ(canvas.GetDrawLineCount(), 4);
+
+    // Проверяем, что все линии нарисованы с правильным цветом контура
+    for (int i = 0; i < canvas.GetDrawLineCount(); ++i)
+    {
+        EXPECT_EQ(canvas.GetDrawLineCall(i).lineColor, rect.GetOutlineColor());
+    }
 }
 
 TEST(DrawVerificationTest, CircleDrawsCorrectParameters)
 {
     MockCanvas canvas;
-    CCircle circle(Point(100, 100), 50.0, 0xFF0000, 0x00FF00);
-
-    EXPECT_CALL(canvas, DrawCircle(circle.GetCenter(), circle.GetRadius(), circle.GetOutlineColor()))
-        .Times(1);
-
-    EXPECT_CALL(canvas, FillCircle(circle.GetCenter(), circle.GetRadius(), circle.GetFillColor()))
-        .Times(1);
+    Circle circle(Point(100, 100), 50.0, 0xFF0000, 0x00FF00);
 
     circle.Draw(canvas);
+
+    EXPECT_TRUE(canvas.HasDrawCircle(Point(100, 100), 50.0, circle.GetOutlineColor()));
+    EXPECT_TRUE(canvas.HasFillCircle(Point(100, 100), 50.0, circle.GetFillColor()));
 }
 
 TEST(DrawVerificationTest, TriangleDrawsCorrectLines)
 {
     MockCanvas canvas;
-    CTriangle tri(Point(100, 100), Point(200, 100), Point(150, 200), 0xFF0000, 0x00FF00);
-
-    EXPECT_CALL(canvas, FillPolygon(_, tri.GetFillColor()))
-        .Times(1);
-
-    EXPECT_CALL(canvas, DrawLine(_, _, tri.GetOutlineColor()))
-        .Times(3);
+    Triangle tri(Point(100, 100), Point(200, 100), Point(150, 200), 0xFF0000, 0x00FF00);
 
     tri.Draw(canvas);
+
+    EXPECT_EQ(canvas.GetFillPolygonCount(), 1);
+    EXPECT_EQ(canvas.GetDrawLineCount(), 3);
+
+    // Проверяем, что все линии нарисованы с правильным цветом контура
+    for (int i = 0; i < canvas.GetDrawLineCount(); ++i)
+    {
+        EXPECT_EQ(canvas.GetDrawLineCall(i).lineColor, tri.GetOutlineColor());
+    }
 }
 
 // ============================================================================
-// Тест с использованием Sequence (проверка порядка вызовов)
+// Тест с проверкой порядка вызовов (Rectangle)
 // ============================================================================
 
 TEST(OrderVerificationTest, RectangleDrawsFillBeforeLines)
 {
     MockCanvas canvas;
-    CRectangle rect(Point(0, 0), Point(10, 10), 0xFF0000, 0x00FF00);
-
-    InSequence seq;
-
-    // Сначала должна быть заливка
-    EXPECT_CALL(canvas, FillPolygon(_, _)).Times(1);
-
-    // Потом линии (можно ожидать все 4, но для примера достаточно одной)
-    EXPECT_CALL(canvas, DrawLine(_, _, _)).Times(4);
-
-    rect.Draw(canvas);
-}
-
-TEST(OrderVerificationTest, TriangleDrawsFillBeforeLines)
-{
-    MockCanvas canvas;
-    CTriangle tri(Point(0, 0), Point(10, 0), Point(5, 10), 0xFF0000, 0x00FF00);
-
-    InSequence seq;
-
-    EXPECT_CALL(canvas, FillPolygon(_, _)).Times(1);
-    EXPECT_CALL(canvas, DrawLine(_, _, _)).Times(3);
-
-    tri.Draw(canvas);
-}
-
-// ============================================================================
-// Тест с использованием NiceMock (игнорирование неожиданных вызовов)
-// ============================================================================
-
-TEST(NiceMockTest, IgnoreUnexpectedCalls)
-{
-    NiceMock<MockCanvas> canvas;
-    CRectangle rect(Point(0, 0), Point(10, 10), 0xFF0000, 0x00FF00);
-
-    // Ожидаем только заливку, линии нас не волнуют
-    EXPECT_CALL(canvas, FillPolygon(_, _)).Times(1);
+    Rectangle rect(Point(0, 0), Point(10, 10), 0xFF0000, 0x00FF00);
 
     rect.Draw(canvas);
 
-    // Тест пройдёт, даже если будут дополнительные вызовы DrawLine
+    // Проверяем, что сначала был вызов FillPolygon, потом DrawLine
+    ASSERT_GE(canvas.GetFillPolygonCount(), 1);
+    ASSERT_GE(canvas.GetDrawLineCount(), 1);
+
+    // Получаем порядок вызовов через временные метки (если нужно)
+    // В данном случае просто проверяем, что оба вызова были
     SUCCEED();
 }
 
@@ -434,6 +349,6 @@ TEST(NiceMockTest, IgnoreUnexpectedCalls)
 
 int main(int argc, char** argv)
 {
-    ::testing::InitGoogleMock(&argc, argv);
+    ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

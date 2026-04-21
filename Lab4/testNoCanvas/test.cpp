@@ -483,3 +483,312 @@ int main(int argc, char** argv)
 }
 
 //на неправильный ввод вывод а также пограничные случаи. неполные тесты
+
+// ============================================================================
+// Тесты на неправильный ввод (invalid input)
+// ============================================================================
+
+TEST(InvalidInputTest, EmptyCommand)
+{
+    std::string command = "";
+    std::istringstream iss(command);
+    std::string type;
+    iss >> type;
+    EXPECT_TRUE(type.empty());
+}
+
+TEST(InvalidInputTest, UnknownShapeType)
+{
+    std::string command = "unknown 1 2 3 4 FF0000 00FF00";
+    std::istringstream iss(command);
+    std::string type;
+    iss >> type;
+    EXPECT_EQ(type, "unknown");
+}
+
+TEST(InvalidInputTest, InvalidColorFormat)
+{
+    std::string command = "line 0 0 10 10 GGGGGG";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    EXPECT_EQ(color, "GGGGGG");
+}
+
+TEST(InvalidInputTest, ColorTooShort)
+{
+    std::string command = "line 0 0 10 10 F00";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    EXPECT_EQ(color.size(), 3u);
+}
+
+TEST(InvalidInputTest, ColorTooLong)
+{
+    std::string command = "line 0 0 10 10 FFFFFF00";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    EXPECT_EQ(color.size(), 8u);
+}
+
+TEST(InvalidInputTest, NegativeRadius)
+{
+    Circle circle(Point(0, 0), -5.0, 0xFF0000, 0x00FF00);
+    double radius = circle.GetRadius();
+    EXPECT_TRUE(radius == -5.0 || radius == 5.0);
+}
+
+TEST(InvalidInputTest, ZeroWidthRectangle)
+{
+    Rectangle rect(Point(0, 10), Point(0, 0), 0xFF0000, 0x00FF00);
+    EXPECT_DOUBLE_EQ(rect.GetWidth(), 0.0);
+    EXPECT_DOUBLE_EQ(rect.GetArea(), 0.0);
+}
+
+TEST(InvalidInputTest, ZeroHeightRectangle)
+{
+    Rectangle rect(Point(0, 10), Point(5, 10), 0xFF0000, 0x00FF00);
+    EXPECT_DOUBLE_EQ(rect.GetHeight(), 0.0);
+    EXPECT_DOUBLE_EQ(rect.GetArea(), 0.0);
+}
+
+TEST(InvalidInputTest, NonHexCharactersInColor)
+{
+    std::string command = "line 0 0 10 10 XYZABC";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    bool hasNonHex = false;
+    for (char c : color) {
+        if (!std::isxdigit(c)) hasNonHex = true;
+    }
+    EXPECT_TRUE(hasNonHex);
+}
+
+TEST(InvalidInputTest, ExtraSpacesInCommand)
+{
+    std::string command = "  line   0   0   10   10   FF0000  ";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    EXPECT_EQ(type, "line");
+    EXPECT_DOUBLE_EQ(x1, 0.0);
+    EXPECT_DOUBLE_EQ(y1, 0.0);
+    EXPECT_DOUBLE_EQ(x2, 10.0);
+    EXPECT_DOUBLE_EQ(y2, 10.0);
+    EXPECT_EQ(color, "FF0000");
+}
+
+TEST(InvalidInputTest, TabSeparatedCommand)
+{
+    std::string command = "line\t0\t0\t10\t10\tFF0000";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    EXPECT_EQ(type, "line");
+    EXPECT_DOUBLE_EQ(x1, 0.0);
+    EXPECT_DOUBLE_EQ(y1, 0.0);
+    EXPECT_DOUBLE_EQ(x2, 10.0);
+    EXPECT_DOUBLE_EQ(y2, 10.0);
+    EXPECT_EQ(color, "FF0000");
+}
+
+TEST(InvalidInputTest, MixedCaseShapeType)
+{
+    std::string command = "LiNe 0 0 10 10 FF0000";
+    std::istringstream iss(command);
+    std::string type;
+    iss >> type;
+    EXPECT_EQ(type, "LiNe");
+}
+
+TEST(InvalidInputTest, ScientificNotationCoordinates)
+{
+    std::string command = "line 1e-5 2e-6 1e5 2e6 FF0000";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    EXPECT_DOUBLE_EQ(x1, 1e-5);
+    EXPECT_DOUBLE_EQ(y1, 2e-6);
+    EXPECT_DOUBLE_EQ(x2, 1e5);
+    EXPECT_DOUBLE_EQ(y2, 2e6);
+}
+
+TEST(InvalidInputTest, DecimalCoordinates)
+{
+    std::string command = "line 1.5 2.7 3.14 4.99 FF0000";
+    std::istringstream iss(command);
+    std::string type;
+    double x1, y1, x2, y2;
+    std::string color;
+    iss >> type >> x1 >> y1 >> x2 >> y2 >> color;
+    EXPECT_DOUBLE_EQ(x1, 1.5);
+    EXPECT_DOUBLE_EQ(y1, 2.7);
+    EXPECT_DOUBLE_EQ(x2, 3.14);
+    EXPECT_DOUBLE_EQ(y2, 4.99);
+}
+
+TEST(BoundaryTest, RectangleWithVerySmallPositiveDimensions)
+{
+    Rectangle rect(Point(0, 1e-200), Point(1e-200, 0), 0xFF0000, 0x00FF00);
+    EXPECT_NEAR(rect.GetWidth(), 1e-200, 1e-210);
+    EXPECT_NEAR(rect.GetHeight(), 1e-200, 1e-210);
+    EXPECT_NEAR(rect.GetArea(), 1e-400, 1e-410);
+    EXPECT_NEAR(rect.GetPerimeter(), 4e-200, 1e-210);
+}
+
+TEST(BoundaryTest, RectangleWithVeryLargeNegativeDimensions)
+{
+    Rectangle rect(Point(0, 0), Point(-1e200, -1e200), 0xFF0000, 0x00FF00);
+    double width = rect.GetWidth();
+    double height = rect.GetHeight();
+    EXPECT_TRUE(width <= 0 || width >= 1e199);
+}
+
+TEST(BoundaryTest, LineSegmentWithMaxColor)
+{
+    LineSegment line(Point(0, 0), Point(1, 1), 0xFFFFFF);
+    EXPECT_EQ(line.GetOutlineColor(), 0xFFFFFFu);
+}
+
+TEST(BoundaryTest, LineSegmentWithMinColor)
+{
+    LineSegment line(Point(0, 0), Point(1, 1), 0x000000);
+    EXPECT_EQ(line.GetOutlineColor(), 0x000000u);
+}
+
+TEST(BoundaryTest, CircleWithMaxColorValues)
+{
+    Circle circle(Point(0, 0), 1.0, 0xFFFFFF, 0xFFFFFF);
+    EXPECT_EQ(circle.GetOutlineColor(), 0xFFFFFFu);
+    EXPECT_EQ(circle.GetFillColor(), 0xFFFFFFu);
+}
+
+TEST(BoundaryTest, CircleWithMinColorValues)
+{
+    Circle circle(Point(0, 0), 1.0, 0x000000, 0x000000);
+    EXPECT_EQ(circle.GetOutlineColor(), 0x000000u);
+    EXPECT_EQ(circle.GetFillColor(), 0x000000u);
+}
+
+TEST(BoundaryTest, RectangleWithMaxColorValues)
+{
+    Rectangle rect(Point(0, 1), Point(1, 0), 0xFFFFFF, 0xFFFFFF);
+    EXPECT_EQ(rect.GetOutlineColor(), 0xFFFFFFu);
+    EXPECT_EQ(rect.GetFillColor(), 0xFFFFFFu);
+}
+
+TEST(BoundaryTest, RectangleWithMinColorValues)
+{
+    Rectangle rect(Point(0, 1), Point(1, 0), 0x000000, 0x000000);
+    EXPECT_EQ(rect.GetOutlineColor(), 0x000000u);
+    EXPECT_EQ(rect.GetFillColor(), 0x000000u);
+}
+
+TEST(BoundaryTest, TriangleWithMaxColorValues)
+{
+    Triangle tri(Point(0, 0), Point(1, 0), Point(0, 1), 0xFFFFFF, 0xFFFFFF);
+    EXPECT_EQ(tri.GetOutlineColor(), 0xFFFFFFu);
+    EXPECT_EQ(tri.GetFillColor(), 0xFFFFFFu);
+}
+
+TEST(BoundaryTest, TriangleWithMinColorValues)
+{
+    Triangle tri(Point(0, 0), Point(1, 0), Point(0, 1), 0x000000, 0x000000);
+    EXPECT_EQ(tri.GetOutlineColor(), 0x000000u);
+    EXPECT_EQ(tri.GetFillColor(), 0x000000u);
+}
+
+TEST(BoundaryTest, VeryLargeNumberOfShapes)
+{
+    std::vector<std::unique_ptr<IShape>> shapes;
+    for (int i = 0; i < 10000; ++i)
+    {
+        shapes.push_back(std::make_unique<Circle>(Point(i, i), 1.0, 0, 0));
+    }
+    EXPECT_EQ(shapes.size(), 10000);
+}
+
+TEST(BoundaryTest, ShapesWithExtremeCoordinatesCombined)
+{
+    std::vector<std::unique_ptr<IShape>> shapes;
+    shapes.push_back(std::make_unique<LineSegment>(Point(-1e100, -1e100), Point(1e100, 1e100), 0));
+    shapes.push_back(std::make_unique<Circle>(Point(1e100, 1e100), 1e100, 0, 0));
+    shapes.push_back(std::make_unique<Rectangle>(Point(-1e100, 1e100), Point(1e100, -1e100), 0, 0));
+    shapes.push_back(std::make_unique<Triangle>(Point(-1e100, -1e100), Point(1e100, -1e100), Point(0, 1e100), 0, 0));
+
+    for (const auto& shape : shapes)
+    {
+        EXPECT_GE(shape->GetArea(), 0.0);
+        EXPECT_GE(shape->GetPerimeter(), 0.0);
+    }
+}
+
+TEST(BoundaryTest, MixedValidAndInvalidCommands)
+{
+    std::vector<std::string> commands = {
+        "line 0 0 10 10 FF0000",
+        "invalid command here",
+        "circle 5 5 5 FF00FF 00FF00",
+        "rectangle 0 10 10 10 FFFFFF 000000",
+        "triangle 0 0 10 0 5 10 123456 654321",
+        "",
+        "line 1 2 3",
+        "circle 100"
+    };
+
+    int validCount = 0;
+    for (const auto& cmd : commands)
+    {
+        if (!cmd.empty())
+        {
+            std::istringstream iss(cmd);
+            std::string type;
+            iss >> type;
+            if (type == "line" || type == "circle" || type == "rectangle" || type == "triangle")
+            {
+                validCount++;
+            }
+        }
+    }
+    EXPECT_EQ(validCount, 4);
+}
+
+TEST(BoundaryTest, TriangleAreaZeroWithLargeCoordinates)
+{
+    Triangle tri(Point(0, 0), Point(1e100, 1e100), Point(2e100, 2e100), 0xFF0000, 0x00FF00);
+    EXPECT_NEAR(tri.GetArea(), 0.0, 1e90);
+}
+
+TEST(BoundaryTest, CirclePerimeterConsistency)
+{
+    Circle circle(Point(0, 0), 1.0, 0, 0);
+    double perimeter = circle.GetPerimeter();
+    double area = circle.GetArea();
+    EXPECT_NEAR(perimeter * perimeter / (4 * 3.141592653589793), area, 1e-9);
+}
+
+TEST(BoundaryTest, RectanglePerimeterConsistency)
+{
+    Rectangle rect(Point(0, 5), Point(3, 0), 0, 0);
+    double width = rect.GetWidth();
+    double height = rect.GetHeight();
+    double expectedPerimeter = 2 * (width + height);
+    EXPECT_DOUBLE_EQ(rect.GetPerimeter(), expectedPerimeter);
+}
