@@ -1,6 +1,5 @@
 #pragma once
 
-
 class Date
 {
 public:
@@ -45,6 +44,7 @@ public:
 	Date operator+(int days) const;
 	Date operator-(int days) const;
 	int operator-(const Date& other) const;
+
 	Date& operator++();
 	Date& operator--();
 	Date operator++(int);
@@ -70,6 +70,19 @@ private:
 	static Date::DateDMY TimestampToDate(unsigned timestamp);  
     static unsigned DaysInMonth(Month month, unsigned year);
     static bool IsLeapYear(unsigned year);
+	void UpdateDateDMY();
+
+	static constexpr int MAX_DAYS = 2932896;
+	static constexpr int MIN_DAYS = 0;
+
+	static constexpr int DAYS_PER_400Y = 365 * 400 + 97;
+	static constexpr int DAYS_PER_100Y = 365 * 100 + 24;
+	static constexpr int DAYS_PER_4Y = 365 * 4 + 1;
+
+	static constexpr int DAYS_FROM_MAR_1600_TO_JAN_1970 = DAYS_PER_400Y - 30 * 365 - 7 - 31 - 29;
+
+	static constexpr int DAYS_IN_SHIFTED_MONTH[] = { 31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 29 };
+
 	DateDMY m_dateDMY;
     unsigned m_timestamp;
 };

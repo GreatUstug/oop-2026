@@ -80,51 +80,88 @@ unsigned Date::DaysInMonth(Month month, unsigned year)
 
 unsigned Date::DateToTimestamp(unsigned day, Month month, unsigned year)
 {
-	unsigned timestamp = 0;
+	// Получаем номер месяца как число (1-12)
+	unsigned monthNum = static_cast<unsigned>(month);
 
-	for (unsigned y = 1970; y < year; ++y)
+	// Сдвигаем начало года на март (для упрощения расчетов)
+	unsigned shiftedMonth = monthNum + 9;
+	if (shiftedMonth > 12)
 	{
-		timestamp += Date::IsLeapYear(y) ? 366 : 365;
+		shiftedMonth -= 12;
+		year--;
 	}
 
-	for (int m = static_cast<int>(Month::JANUARY); m < static_cast<int>(month); ++m)
-	{
-		timestamp += Date::DaysInMonth(static_cast<Month>(m), year);
-	}
+	unsigned yearsFrom1600 = year - 1600;
 
-	timestamp += day - 1;
+	// Подсчет дней по векам
+	unsigned cicles400Y = yearsFrom1600 / 400;
+	unsigned remYears = yearsFrom1600 % 400;
+	unsigned cicles100Y = remYears / 100;
+	remYears %= 100;
+	unsigned cicles4Y = remYears / 4;
+	remYears %= 4;
 
-	return timestamp;
+	unsigned days = cicles400Y * DAYS_PER_400Y
+		+ cicles100Y * DAYS_PER_100Y
+		+ cicles4Y * DAYS_PER_4Y
+		+ remYears * 365;
+
+	// Добавляем дни в текущем году
+	days += (shiftedMonth > 0 ? DAYS_IN_SHIFTED_MONTH[shiftedMonth - 1] : 0);
+	days += day;
+
+	// Вычитаем дни до 1970 года
+	return days - DAYS_FROM_MAR_1600_TO_JAN_1970;
 }
 
-Date::DateDMY Date::TimestampToDate(unsigned timestamp) 
+Date::DateDMY Date::TimestampToDate(unsigned timestamp)
 {
-	DateDMY result;
-	result.year = 1970;
-	unsigned remaining = timestamp;
-	unsigned daysInYear = IsLeapYear(result.year) ? 366 : 365;
-	while (remaining >= daysInYear && result.year < 9999)
-	{
-		remaining -= daysInYear;
-		++result.year;
-		daysInYear = IsLeapYear(result.year) ? 366 : 365;
-	}
+	unsigned shiftedTimestamp = DAYS_FROM_MAR_1600_TO_JAN_1970 + timestamp;
 
-	for (int m = static_cast<int>(Month::JANUARY); m <= static_cast<int>(Month::DECEMBER); ++m)
+	// Определяем количество 400-летних циклов
+	unsigned cicles400Y = shiftedTimestamp / DAYS_PER_400Y;
+	unsigned remaining = shiftedTimestamp % DAYS_PER_400Y;
+
+	// Определяем 100-летние циклы
+	unsigned cicles100Y = remaining / DAYS_PER_100Y;
+	if (cicles100Y == 4)
+		cicles100Y = 3;
+	remaining -= cicles100Y * DAYS_PER_100Y;
+
+	// Определяем 4-летние циклы
+	unsigned cicles4Y = remaining / DAYS_PER_4Y;
+	remaining -= cicles4Y * DAYS_PER_4Y;
+
+	// Определяем оставшиеся годы
+	unsigned remYears = remaining / 365;
+	if (remYears == 4)
+		remYears = 3;
+	remaining -= remYears * 365;
+
+	// Вычисляем год
+	unsigned year = 1600 + remYears + 400 * cicles400Y
+		+ 100 * cicles100Y + 4 * cicles4Y;
+
+	// Определяем месяц
+	unsigned monthIndex = 0;
+	for (int i = 0; i < 12; i++)
 	{
-		unsigned daysInMonth = DaysInMonth(static_cast<Month>(m), result.year);
-		if (remaining < daysInMonth)
+		if (remaining < static_cast<unsigned>(DAYS_IN_SHIFTED_MONTH[i]))
 		{
-			result.month = static_cast<Month>(m);
-			result.day = remaining + 1;
-			return result;
+			monthIndex = i;
+			break;
 		}
-		remaining -= daysInMonth;
+		remaining -= DAYS_IN_SHIFTED_MONTH[i];
 	}
 
-	result.month = Month::DECEMBER;
-	result.day = 31;
-	return result;
+	// Корректируем месяц и год
+	if (monthIndex >= 10)
+	{
+		monthIndex -= 12;
+		year++;
+	}
+
+	return { remaining + 1, static_cast<Month>(monthIndex + 3), year };
 };
 
 unsigned Date::GetDay() const 
@@ -147,6 +184,11 @@ Date::WeekDay Date::GetWeekDay() const
 	return WeekDay((m_timestamp + 4) % 7);
 };
 
+void Date::UpdateDateDMY() 
+{
+	m_dateDMY = TimestampToDate(m_timestamp);
+};
+
 Date& Date::operator+=(int days)
 {
 	if (days < 0)
@@ -160,7 +202,7 @@ Date& Date::operator+=(int days)
 	}
 
 	m_timestamp += days;
-	m_dateDMY = TimestampToDate(m_timestamp);
+	UpdateDateDMY();
 	return *this;
 }
 
@@ -176,7 +218,7 @@ Date& Date::operator-=(int days)
 	}
 
 	m_timestamp -= days;
-	m_dateDMY = TimestampToDate(m_timestamp);
+	UpdateDateDMY();
 	return *this;
 }
 
@@ -230,7 +272,7 @@ bool Date::operator==(const Date& other) const
 
 bool Date::operator!=(const Date& other) const
 {
-	return !(*this == other);
+	return m_timestamp != other.m_timestamp;
 }
 
 bool Date::operator<(const Date& other) const
@@ -240,15 +282,16 @@ bool Date::operator<(const Date& other) const
 
 bool Date::operator>(const Date& other) const
 {
-	return other < *this;
+	return m_timestamp > other.m_timestamp;
+	;
 }
 
 bool Date::operator<=(const Date& other) const
 {
-	return !(other < *this);
+	return m_timestamp <= other.m_timestamp;
 }
 
 bool Date::operator>=(const Date& other) const
 {
-	return !(*this < other);
+	return m_timestamp >= other.m_timestamp;
 }
