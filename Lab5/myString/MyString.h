@@ -10,20 +10,20 @@ public:
     // с завершающим нулевым символом
     MyString(const char* pString);
 
-    // конструктор, инициализирующий строку данными из 
-    // символьного массива заданной длины
+    //// конструктор, инициализирующий строку данными из 
+    //// символьного массива заданной длины
     MyString(const char* pString, size_t length);
 
-    // конструктор копирования
-    MyString(MyString const& other);
+    //// конструктор копирования
+    //MyString(MyString const& other);
 
-    // перемещающий конструктор
-    //  реализуется совместно с перемещающим оператором присваивания 
-    MyString(MyString&& other) noexcept;
+    //// перемещающий конструктор
+    ////  реализуется совместно с перемещающим оператором присваивания 
+    //MyString(MyString&& other) noexcept;
 
-    // конструктор, инициализирующий строку данными из 
-    // строки стандартной библиотеки C++
-    MyString(std::string const& stlString);
+    //// конструктор, инициализирующий строку данными из 
+    //// строки стандартной библиотеки C++
+    //MyString(std::string const& stlString);
 
     // деструктор класса - освобождает память, занимаемую символами строки
     ~MyString();
@@ -37,15 +37,15 @@ public:
     const char* GetStringData()const;
 
     // возвращает подстроку с заданной позиции длиной не больше length символов
-    MyString SubString(size_t start, size_t length = SIZE_MAX)const;
+    MyString SubString(size_t start, size_t length = SIZE_MAX) const;
 
     // очистка строки (строка становится снова нулевой длины)
     void Clear();
 
     // Возвращает вместимость строки
-    size_t GetCapacity();
+    size_t GetCapacity() const;
 private:
     char* m_chars;
-    size_t m_size;
+    size_t m_length;
     size_t m_capacity;
 };
