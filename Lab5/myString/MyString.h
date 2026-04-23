@@ -47,7 +47,10 @@ public:
     // Возвращает вместимость строки
     size_t GetCapacity() const;
 
-    MyString& operator=(const MyString& other);
+    MyString& operator+=(char ch);
+
+    char& operator[](size_t index);
+	const char& operator[](size_t index) const;
 
 private:
     size_t m_length;

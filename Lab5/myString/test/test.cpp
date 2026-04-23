@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "../MyString.h"
+#include "../MyStringOps.h"
 
 TEST(CMyStringStep1, DefaultConstructorCreatesEmptyString) {
     MyString s;
@@ -247,6 +248,127 @@ TEST(AssignmentOperator, CopyAssignment)
 	EXPECT_NE(s2.GetStringData(), s1.GetStringData()); // разные адреса
 }
 
+TEST(Comparison, EqualOperator)
+{
+	MyString s1("Hello");
+	MyString s2("Hello");
+	MyString s3("World");
+
+	EXPECT_TRUE(s1 == s2);
+	EXPECT_TRUE(s1 == s1); // Сам с собой
+	EXPECT_FALSE(s1 == s3);
+}
+
+TEST(Comparison, EqualWithEmbeddedNulls)
+{
+	const char* data1 = "A\0B\0C";
+	const char* data2 = "A\0B\0C";
+	const char* data3 = "A\0B\0D";
+
+	MyString s1(data1, 5);
+	MyString s2(data2, 5);
+	MyString s3(data3, 5);
+
+	EXPECT_TRUE(s1 == s2);
+	EXPECT_FALSE(s1 == s3);
+}
+
+TEST(Comparison, NotEqualOperator)
+{
+	MyString s1("Hello");
+	MyString s2("Hello");
+	MyString s3("World");
+
+	EXPECT_FALSE(s1 != s2);
+	EXPECT_TRUE(s1 != s3);
+}
+
+TEST(Comparison, LessThan)
+{
+	MyString s1("Apple");
+	MyString s2("Banana");
+	MyString s3("Apple");
+
+	EXPECT_TRUE(s1 < s2);
+	EXPECT_FALSE(s2 < s1);
+	EXPECT_FALSE(s1 < s3);
+}
+
+TEST(Comparison, LessThanWithDifferentLengths)
+{
+	MyString s1("Hello");
+	MyString s2("HelloWorld");
+	MyString s3("Hell");
+
+	EXPECT_TRUE(s1 < s2);
+	EXPECT_FALSE(s3 < s1); // "Hell" < "Hello" - true, потому что короче
+	EXPECT_TRUE(s3 < s1);
+}
+
+TEST(Comparison, GreaterThan)
+{
+	MyString s1("Banana");
+	MyString s2("Apple");
+
+	EXPECT_TRUE(s1 > s2);
+	EXPECT_FALSE(s2 > s1);
+}
+
+TEST(Comparison, LessOrEqual)
+{
+	MyString s1("Apple");
+	MyString s2("Apple");
+	MyString s3("Banana");
+
+	EXPECT_TRUE(s1 <= s2);
+	EXPECT_TRUE(s1 <= s3);
+	EXPECT_FALSE(s3 <= s1);
+}
+
+TEST(Comparison, GreaterOrEqual)
+{
+	MyString s1("Banana");
+	MyString s2("Banana");
+	MyString s3("Apple");
+
+	EXPECT_TRUE(s1 >= s2);
+	EXPECT_TRUE(s1 >= s3);
+	EXPECT_FALSE(s3 >= s1);
+}
+
+TEST(Comparison, CompareEmptyStrings)
+{
+	MyString s1;
+	MyString s2;
+	MyString s3("NonEmpty");
+
+	EXPECT_TRUE(s1 == s2);
+	EXPECT_TRUE(s1 <= s2);
+	EXPECT_TRUE(s1 >= s2);
+	EXPECT_TRUE(s1 < s3);
+	EXPECT_TRUE(s3 > s1);
+}
+
+TEST(Comparison, LexicographicalOrder)
+{
+	MyString s1("abc");
+	MyString s2("abd");
+	MyString s3("ab");
+
+	EXPECT_TRUE(s1 < s2);
+	EXPECT_TRUE(s1 > s3);
+	EXPECT_TRUE(s3 < s1);
+}
+
+TEST(Comparison, CaseSensitive)
+{
+	MyString s1("Hello");
+	MyString s2("hello");
+
+	EXPECT_TRUE(s1 < s2); // 'H' (72) < 'h' (104)
+	EXPECT_FALSE(s1 == s2);
+}
+
 TEST(AssignmentOperator, SelfAssignment)
 {
 	MyString s1("Hello");
@@ -269,3 +391,4 @@ TEST(IOOperators, InputOperator)
 	ss >> s;
 	EXPECT_STREQ(s.GetStringData(), "TestInput");
 }
+

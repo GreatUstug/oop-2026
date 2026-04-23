@@ -117,16 +117,30 @@ MyString MyString::SubString(size_t start, size_t length) const
 	return MyString(m_chars + start, subLen);
 };
 
-std::ostream& operator<<(std::ostream& os, const MyString& str)
+MyString& MyString::operator+=(char ch) 
 {
-	os << str.GetStringData();
-	return os;
-}
+	if (m_length + 1 > m_capacity)
+	{
+		size_t newCapacity = m_capacity * 2;
+		char* newData = new char[newCapacity];
+		memcpy(newData, m_chars, m_length);
+		delete[] m_chars;
+		m_chars = newData;
+		m_capacity = newCapacity;
+	}
+	m_chars[m_length++] = ch;
+	m_chars[m_length++] = '\0';
+	return *this;
+};
 
-std::istream& operator>>(std::istream& is, MyString& str)
+char& MyString::operator[](size_t index) 
 {
-	std::string buffer;
-	is >> buffer;
-	str = MyString(buffer);
-	return is;
-}
+	return m_chars[index];
+};
+
+const char& MyString::operator[](size_t index) const 
+{
+	return m_chars[index];
+};
+
+

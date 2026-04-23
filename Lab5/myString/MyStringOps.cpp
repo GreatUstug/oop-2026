@@ -1,5 +1,36 @@
 #include "MyStringOps.h"
 
+MyString operator+(const MyString& left, const MyString& right) 
+{
+	MyString result(left);
+	result += right;
+	return result;
+};
+MyString operator+(const MyString& left, const char* right) 
+{
+	MyString result(left);
+	result += right;
+	return result;
+};
+MyString operator+(const char* left, const MyString& right) 
+{
+	MyString result(left);
+	result += right;
+	return result;
+};
+MyString operator+(const MyString& left, const std::string& right) 
+{
+	MyString result(left);
+	result += MyString(right);
+	return result;
+};
+MyString operator+(const std::string& left, const MyString& right) 
+{
+	MyString result(left);
+	result += right;
+	return result;
+};
+
 bool operator==(const MyString& left, const MyString& right)
 {
 	if (left.GetLength() != right.GetLength())
@@ -47,7 +78,7 @@ bool operator>(const MyString& left, const MyString& right)
 	}
 }
 
-bool operator>(const MyString& left, const MyString& right)
+bool operator<(const MyString& left, const MyString& right)
 {
 	size_t leftLen = left.GetLength();
 	size_t rightLen = right.GetLength();
