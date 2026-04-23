@@ -1,4 +1,6 @@
+#pragma once
 #include <string>
+
 
 class MyString
 {
@@ -15,15 +17,15 @@ public:
     MyString(const char* pString, size_t length);
 
     //// конструктор копирования
-    //MyString(MyString const& other);
+    MyString(MyString const& other);
 
     //// перемещающий конструктор
     ////  реализуется совместно с перемещающим оператором присваивания 
-    //MyString(MyString&& other) noexcept;
+    MyString(MyString&& other) noexcept;
 
     //// конструктор, инициализирующий строку данными из 
     //// строки стандартной библиотеки C++
-    //MyString(std::string const& stlString);
+    MyString(std::string const& stlString);
 
     // деструктор класса - освобождает память, занимаемую символами строки
     ~MyString();
@@ -44,8 +46,11 @@ public:
 
     // Возвращает вместимость строки
     size_t GetCapacity() const;
+
+    MyString& operator=(const MyString& other);
+
 private:
-    char* m_chars;
     size_t m_length;
     size_t m_capacity;
+    char* m_chars;
 };

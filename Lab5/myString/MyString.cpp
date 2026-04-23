@@ -1,9 +1,12 @@
 #include "MyString.h"
+#include <cstddef>
+#include <cstring>
 
+// конструкторы/а
 MyString::MyString()
-	: m_capacity(1)  
-	, m_length(0) 
-	, m_chars(new char[m_capacity]{ '\0' })
+	: m_length(0) 
+	, m_capacity(1)  
+	, m_chars(new char[m_capacity])
 {
 };
 
@@ -30,6 +33,40 @@ MyString::MyString(const char* pString, size_t length)
 	}
 	m_chars[length] = '\0';
 };
+
+// копирование
+
+MyString::MyString(MyString const& other) 
+	: m_length(other.m_length)
+	, m_capacity(other.m_capacity)
+	, m_chars(new char[other.m_capacity])
+{
+	if (m_length > 0)
+	{
+		memcpy(m_chars, other.m_chars, m_length);
+	}
+	m_chars[m_length] = '\0';
+};
+
+MyString::MyString(std::string const& stlString) 
+	: MyString(stlString.c_str(), stlString.length()) 
+{
+};
+
+//перемещалка
+
+MyString::MyString(MyString&& other) noexcept 
+	: m_length(other.m_length)
+	, m_capacity(other.m_capacity)
+	, m_chars(other.m_chars)
+{
+	other.m_length = 0;
+	other.m_capacity = 1;
+	other.m_chars = new char [ other.m_capacity ];
+	other.m_chars[0] = '\0';
+};
+
+//деструктор
 
 MyString::~MyString()
 {
@@ -59,7 +96,37 @@ const char* MyString::GetStringData() const
 	return m_chars;
 };
 
-MyString MyString::SubString(size_t start, size_t length = SIZE_MAX) const 
+MyString MyString::SubString(size_t start, size_t length) const
 {
-	return MyString();
+	if (start >= m_length)
+	{
+		return MyString();
+	}
+
+	size_t subLen = length;
+	if (subLen > m_length - start)
+	{
+		subLen = m_length - start;
+	}
+
+	if (subLen == 0)
+	{
+		return MyString();
+	}
+
+	return MyString(m_chars + start, subLen);
 };
+
+std::ostream& operator<<(std::ostream& os, const MyString& str)
+{
+	os << str.GetStringData();
+	return os;
+}
+
+std::istream& operator>>(std::istream& is, MyString& str)
+{
+	std::string buffer;
+	is >> buffer;
+	str = MyString(buffer);
+	return is;
+}
