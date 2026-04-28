@@ -1,16 +1,15 @@
 #include "Date.h"
 #include <stdexcept>
-#include <iomanip>
-#include <sstream>
 
 Date::Date()
-	: m_timestamp(0)
+	: m_days(0)
 	, m_dateDMY(TimestampToDate(0)) 
 {
 };
 
 Date::Date(unsigned day, Month month, unsigned year)
 {
+	// константы
 	if (year < 1970 || 9999 < year)
 	{
 		throw std::out_of_range("Year out of range");
@@ -27,7 +26,7 @@ Date::Date(unsigned day, Month month, unsigned year)
 	{
 		throw std::out_of_range("Day out of range");
 	}
-	m_timestamp = DateToTimestamp(day, month, year);
+	m_days = DateToTimestamp(day, month, year);
 	m_dateDMY = { day, month, year };
 };
 
@@ -37,7 +36,7 @@ Date::Date(unsigned timestamp)
 	{
 		throw std::out_of_range("Timestamp out of range");
 	}
-	m_timestamp = timestamp;
+	m_days = timestamp;
 	m_dateDMY = TimestampToDate(timestamp);
 };
 
@@ -80,10 +79,8 @@ unsigned Date::DaysInMonth(Month month, unsigned year)
 
 unsigned Date::DateToTimestamp(unsigned day, Month month, unsigned year)
 {
-	// Получаем номер месяца как число (1-12)
 	unsigned monthNum = static_cast<unsigned>(month);
 
-	// Сдвигаем начало года на март (для упрощения расчетов)
 	unsigned shiftedMonth = monthNum + 9;
 	if (shiftedMonth > 12)
 	{
@@ -93,24 +90,21 @@ unsigned Date::DateToTimestamp(unsigned day, Month month, unsigned year)
 
 	unsigned yearsFrom1600 = year - 1600;
 
-	// Подсчет дней по векам
-	unsigned cicles400Y = yearsFrom1600 / 400;
+	unsigned cycles400Y = yearsFrom1600 / 400;
 	unsigned remYears = yearsFrom1600 % 400;
-	unsigned cicles100Y = remYears / 100;
+	unsigned cycles100Y = remYears / 100;
 	remYears %= 100;
-	unsigned cicles4Y = remYears / 4;
+	unsigned cycles4Y = remYears / 4;
 	remYears %= 4;
 
-	unsigned days = cicles400Y * DAYS_PER_400Y
-		+ cicles100Y * DAYS_PER_100Y
-		+ cicles4Y * DAYS_PER_4Y
+	unsigned days = cycles400Y * DAYS_PER_400Y
+		+ cycles100Y * DAYS_PER_100Y
+		+ cycles4Y * DAYS_PER_4Y
 		+ remYears * 365;
 
-	// Добавляем дни в текущем году
-	days += (shiftedMonth > 0 ? DAYS_IN_SHIFTED_MONTH[shiftedMonth - 1] : 0);
+	days += DAYS_IN_SHIFTED_MONTH[shiftedMonth - 1];
 	days += day;
 
-	// Вычитаем дни до 1970 года
 	return days - DAYS_FROM_MAR_1600_TO_JAN_1970;
 }
 
@@ -118,35 +112,29 @@ Date::DateDMY Date::TimestampToDate(unsigned timestamp)
 {
 	unsigned shiftedTimestamp = DAYS_FROM_MAR_1600_TO_JAN_1970 + timestamp;
 
-	// Определяем количество 400-летних циклов
-	unsigned cicles400Y = shiftedTimestamp / DAYS_PER_400Y;
+	unsigned cycles400Y = shiftedTimestamp / DAYS_PER_400Y;
 	unsigned remaining = shiftedTimestamp % DAYS_PER_400Y;
 
-	// Определяем 100-летние циклы
-	unsigned cicles100Y = remaining / DAYS_PER_100Y;
-	if (cicles100Y == 4)
-		cicles100Y = 3;
-	remaining -= cicles100Y * DAYS_PER_100Y;
+	unsigned cycles100Y = remaining / DAYS_PER_100Y;
+	if (cycles100Y == 4)
+		cycles100Y = 3;
+	remaining -= cycles100Y * DAYS_PER_100Y;
 
-	// Определяем 4-летние циклы
-	unsigned cicles4Y = remaining / DAYS_PER_4Y;
-	remaining -= cicles4Y * DAYS_PER_4Y;
+	unsigned cycles4Y = remaining / DAYS_PER_4Y;
+	remaining -= cycles4Y * DAYS_PER_4Y;
 
-	// Определяем оставшиеся годы
 	unsigned remYears = remaining / 365;
 	if (remYears == 4)
 		remYears = 3;
 	remaining -= remYears * 365;
 
-	// Вычисляем год
-	unsigned year = 1600 + remYears + 400 * cicles400Y
-		+ 100 * cicles100Y + 4 * cicles4Y;
+	unsigned year = 1600 + remYears + 400 * cycles400Y
+		+ 100 * cycles100Y + 4 * cycles4Y;
 
-	// Определяем месяц
 	unsigned monthIndex = 0;
 	for (int i = 0; i < 12; i++)
 	{
-		if (remaining < static_cast<unsigned>(DAYS_IN_SHIFTED_MONTH[i]))
+		if (remaining < DAYS_IN_SHIFTED_MONTH[i])
 		{
 			monthIndex = i;
 			break;
@@ -154,7 +142,6 @@ Date::DateDMY Date::TimestampToDate(unsigned timestamp)
 		remaining -= DAYS_IN_SHIFTED_MONTH[i];
 	}
 
-	// Корректируем месяц и год
 	if (monthIndex >= 10)
 	{
 		monthIndex -= 12;
@@ -181,12 +168,12 @@ unsigned Date::GetYear() const
 
 Date::WeekDay Date::GetWeekDay() const 
 {
-	return WeekDay((m_timestamp + 4) % 7);
+	return WeekDay((m_days + 4) % 7);
 };
 
 void Date::UpdateDateDMY() 
 {
-	m_dateDMY = TimestampToDate(m_timestamp);
+	m_dateDMY = TimestampToDate(m_days);
 };
 
 Date& Date::operator+=(int days)
@@ -196,12 +183,12 @@ Date& Date::operator+=(int days)
 		return *this -= -days;
 	}
 
-	if (m_timestamp + days > MAX_DAYS)
+	if (m_days + days > MAX_DAYS)
 	{
 		throw std::out_of_range("Date would exceed 31.12.9999");
 	}
 
-	m_timestamp += days;
+	m_days += days;
 	UpdateDateDMY();
 	return *this;
 }
@@ -212,12 +199,12 @@ Date& Date::operator-=(int days)
 	{
 		return *this += -days;
 	}
-	if (m_timestamp - days < MIN_DAYS)
+	if (m_days - days < MIN_DAYS)
 	{
 		throw std::out_of_range("Date would exceed 01.01.1970");
 	}
 
-	m_timestamp -= days;
+	m_days -= days;
 	UpdateDateDMY();
 	return *this;
 }
@@ -238,7 +225,7 @@ Date Date::operator-(int days) const
 
 int Date::operator-(const Date& other) const
 {
-	return m_timestamp - other.m_timestamp;
+	return m_days - other.m_days;
 }
 
 Date& Date::operator++() 
@@ -251,47 +238,48 @@ Date& Date::operator--()
 	return *this -= 1;
 };
 
+
+//this изменять вместо копии
 Date Date::operator++(int)
 {
 	Date temp = *this;
-	++(*this);
+	++(temp);
 	return temp;
 }
 
 Date Date::operator--(int)
 {
 	Date temp = *this;
-	--(*this);
+	--(temp);
 	return temp;
 }
 
 bool Date::operator==(const Date& other) const
 {
-	return m_timestamp == other.m_timestamp;
+	return m_days == other.m_days;
 }
 
 bool Date::operator!=(const Date& other) const
 {
-	return m_timestamp != other.m_timestamp;
+	return m_days != other.m_days;
 }
 
 bool Date::operator<(const Date& other) const
 {
-	return m_timestamp < other.m_timestamp;
+	return m_days < other.m_days;
 }
 
 bool Date::operator>(const Date& other) const
 {
-	return m_timestamp > other.m_timestamp;
-	;
+	return m_days > other.m_days;
 }
 
 bool Date::operator<=(const Date& other) const
 {
-	return m_timestamp <= other.m_timestamp;
+	return m_days <= other.m_days;
 }
 
 bool Date::operator>=(const Date& other) const
 {
-	return m_timestamp >= other.m_timestamp;
+	return m_days >= other.m_days;
 }

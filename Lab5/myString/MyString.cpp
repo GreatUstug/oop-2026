@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstring>
 
-// конструкторы/а
+// конструкторы/а которые именно классовые, а не абы чего. не подумайте что нейрослоп
 MyString::MyString()
 	: m_length(0) 
 	, m_capacity(1)  
@@ -27,6 +27,7 @@ MyString::MyString(const char* pString, size_t length)
 	, m_capacity(length + 1)
 	, m_chars(new char[m_capacity])
 {
+	//инвариантивность строки нужно проверять
 	if (pString && length > 0)
 	{
 		memcpy(m_chars, pString, length);
@@ -73,7 +74,10 @@ MyString::~MyString()
 	delete[] m_chars;
 };
 
+// утилитки
+
 void MyString::Clear() {
+	//стоит ли очищать остатки строки после очистки строки и уменьшать капасити
 	if (m_length > 0)
 	{
 		m_chars[0] = '\0';
@@ -117,6 +121,69 @@ MyString MyString::SubString(size_t start, size_t length) const
 	return MyString(m_chars + start, subLen);
 };
 
+void MyString::Swap(MyString& other) noexcept
+{
+	std::swap(m_chars, other.m_chars);
+	std::swap(m_length, other.m_length);
+	std::swap(m_capacity, other.m_capacity);
+}
+
+// перегруженные операторы
+
+MyString& MyString::operator=(const MyString& other)
+{
+	//разобраться в корректности работы
+	if (this != &other)
+	{
+		MyString temp(other);
+		Swap(temp);
+	}
+	return *this;
+}
+
+MyString& MyString::operator=(MyString&& other) noexcept
+{
+	if (this != &other)
+	{
+		Swap(other);
+	}
+	return *this;
+}
+
+MyString& MyString::operator+=(const MyString& other)
+{
+	if (other.m_length == 0)
+		return *this;
+
+	size_t newLength = m_length + other.m_length;
+
+	if (newLength + 1 > m_capacity)
+	{
+		size_t newCapacity = m_capacity;
+		while (newCapacity < newLength + 1)
+		{
+			newCapacity *= 2;
+		}
+
+		char* newData = new char[newCapacity];
+		memcpy(newData, m_chars, m_length);
+		memcpy(newData + m_length, other.m_chars, other.m_length);
+
+		delete[] m_chars;
+		m_chars = newData;
+		m_capacity = newCapacity;
+	}
+	else
+	{
+		memcpy(m_chars + m_length, other.m_chars, other.m_length);
+	}
+
+	m_length = newLength;
+	m_chars[m_length] = '\0';
+
+	return *this;
+}
+
 MyString& MyString::operator+=(char ch) 
 {
 	if (m_length + 1 > m_capacity)
@@ -129,7 +196,7 @@ MyString& MyString::operator+=(char ch)
 		m_capacity = newCapacity;
 	}
 	m_chars[m_length++] = ch;
-	m_chars[m_length++] = '\0';
+	m_chars[m_length] = '\0';
 	return *this;
 };
 

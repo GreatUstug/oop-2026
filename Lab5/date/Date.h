@@ -32,6 +32,7 @@ public:
 
 	Date();
     Date(unsigned day, Month month, unsigned year);
+	// вспомнить что делает explicit
     explicit Date(unsigned timestamp);
     
     unsigned GetDay()const;
@@ -49,6 +50,7 @@ public:
 	Date& operator--();
 	Date operator++(int);
 	Date operator--(int);
+	//spaceship???
 
 	bool operator==(const Date& other) const;
 	bool operator!=(const Date& other) const;
@@ -64,8 +66,7 @@ private:
 		Month month;
 		unsigned year;
 	};
-	static const int MAX_DAYS = 2932896;
-	static const int MIN_DAYS = 0;
+
 	static unsigned DateToTimestamp(unsigned day, Month month, unsigned year);
 	static Date::DateDMY TimestampToDate(unsigned timestamp);  
     static unsigned DaysInMonth(Month month, unsigned year);
@@ -74,15 +75,12 @@ private:
 
 	static constexpr int MAX_DAYS = 2932896;
 	static constexpr int MIN_DAYS = 0;
-
 	static constexpr int DAYS_PER_400Y = 365 * 400 + 97;
 	static constexpr int DAYS_PER_100Y = 365 * 100 + 24;
 	static constexpr int DAYS_PER_4Y = 365 * 4 + 1;
-
-	static constexpr int DAYS_FROM_MAR_1600_TO_JAN_1970 = DAYS_PER_400Y - 30 * 365 - 7 - 31 - 29;
-
+	static constexpr int DAYS_FROM_MAR_1600_TO_JAN_1970 = 135140;
 	static constexpr int DAYS_IN_SHIFTED_MONTH[] = { 31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 29 };
 
 	DateDMY m_dateDMY;
-    unsigned m_timestamp;
+    unsigned m_days;
 };

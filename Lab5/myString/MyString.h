@@ -47,12 +47,18 @@ public:
     // Возвращает вместимость строки
     size_t GetCapacity() const;
 
-    MyString& operator+=(char ch);
+    MyString& operator=(const MyString& other);
+	MyString& operator=(MyString&& other) noexcept;
+
+	// Операторы +=
+	MyString& operator+=(const MyString& other);
+	MyString& operator+=(char ch);
 
     char& operator[](size_t index);
 	const char& operator[](size_t index) const;
 
 private:
+	void Swap(MyString& other) noexcept;
     size_t m_length;
     size_t m_capacity;
     char* m_chars;

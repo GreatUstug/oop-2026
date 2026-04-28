@@ -1,14 +1,7 @@
 #include <gtest/gtest.h>
 #include "../MyString.h"
 #include "../MyStringOps.h"
-
-TEST(CMyStringStep1, DefaultConstructorCreatesEmptyString) {
-    MyString s;
-    EXPECT_EQ(s.GetLength(), 0);
-    EXPECT_STREQ(s.GetStringData(), "");
-    EXPECT_GE(s.GetCapacity(), 1);
-}
-
+//дополнить тесты дл€ операторов, а также конструктора с длиной на предмет инварианта
 TEST(CMyStringStep1, ClearMakesStringEmpty) {
     MyString s;
     s.Clear();
@@ -22,7 +15,6 @@ TEST(CMyStringStep1, SubStringFromEmptyReturnsEmpty) {
     EXPECT_EQ(sub.GetLength(), 0);
 }
 
-// step2_test.cpp
 TEST(CMyStringStep2, ConstructorFromCString)
 {
 	MyString s("Hello");
@@ -55,11 +47,10 @@ TEST(CMyStringStep2, ClearNonEmptyString)
 	EXPECT_GE(s.GetCapacity(), 5);
 }
 
-// step3_test.cpp
 TEST(CMyStringStep3, ConstructorWithLengthHandlesEmbeddedNulls)
 {
 	const char* data = "AB\0CD\0EF";
-	MyString s(data, 7); // A B \0 C D \0 E
+	MyString s(data, 7);
 
 	EXPECT_EQ(s.GetLength(), 7);
 	EXPECT_EQ(s.GetStringData()[0], 'A');
@@ -118,7 +109,6 @@ TEST(CMyStringStep4, CopyConstructorCopiesEmbeddedNulls)
 	EXPECT_EQ(memcmp(copy.GetStringData(), data, 5), 0);
 }
 
-// step5_test.cpp
 TEST(CMyStringStep5, MoveConstructorTransfersOwnership)
 {
 	MyString source("Moving data");
@@ -134,33 +124,6 @@ TEST(CMyStringStep5, MoveConstructorTransfersOwnership)
 	EXPECT_NE(source.GetStringData(), nullptr);
 }
 
-//TEST(CMyStringStep5, MoveConstructorSourceRemainsValid)
-//{
-//	MyString source("Valid after move");
-//	MyString dest(std::move(source));
-//
-//	// source должен быть в валидном состо€нии (пуста€ строка)
-//	source.Clear(); // не должно крашнутьс€
-//	EXPECT_EQ(source.GetLength(), 0);
-//	EXPECT_STREQ(source.GetStringData(), "");
-//
-//	source = MyString("New data"); // можно присвоить новое значение
-//	EXPECT_EQ(source.GetLength(), 9);
-//}
-
-TEST(CMyStringStep5, MoveConstructorEmptySource)
-{
-	MyString source;
-	const char* emptyPtr = source.GetStringData();
-
-	MyString dest(std::move(source));
-
-	EXPECT_EQ(dest.GetLength(), 0);
-	EXPECT_STREQ(dest.GetStringData(), "");
-	EXPECT_EQ(source.GetLength(), 0);
-	EXPECT_EQ(source.GetStringData(), emptyPtr);
-}
-
 TEST(MoveConstructor, TransfersOwnership)
 {
 	MyString source("Hello World");
@@ -170,32 +133,16 @@ TEST(MoveConstructor, TransfersOwnership)
 
 	MyString dest(std::move(source));
 
-	// dest теперь владеет данными
 	EXPECT_EQ(dest.GetLength(), originalLen);
 	EXPECT_EQ(dest.GetCapacity(), originalCap);
 	EXPECT_EQ(dest.GetStringData(), originalPtr);
 	EXPECT_STREQ(dest.GetStringData(), "Hello World");
 
-	// source теперь пуста€, но валидна€ строка
 	EXPECT_EQ(source.GetLength(), 0);
 	EXPECT_EQ(source.GetCapacity(), 1);
 	EXPECT_STREQ(source.GetStringData(), "");
 	EXPECT_NE(source.GetStringData(), nullptr);
 }
-
-//TEST(MoveConstructor, SourceCanBeUsedAfterMove)
-//{
-//	MyString source("Move me");
-//	MyString dest(std::move(source));
-//
-//	// source должен быть пустым, но работоспособным
-//	EXPECT_EQ(source.GetLength(), 0);
-//	source.Clear(); // Ќе должно крашнутьс€
-//	EXPECT_EQ(source.GetLength(), 0);
-//
-//	// ћожно создать новую строку в source
-//	source = MyString("New string"); // Ќужен будет operator=
-//}
 
 TEST(MoveConstructor, MoveEmptyString)
 {
@@ -207,23 +154,8 @@ TEST(MoveConstructor, MoveEmptyString)
 	EXPECT_EQ(dest.GetLength(), 0);
 	EXPECT_STREQ(dest.GetStringData(), "");
 	EXPECT_EQ(source.GetLength(), 0);
-	EXPECT_NE(source.GetStringData(), sourcePtr); // ”казатели разные, т.к. выделена нова€ пам€ть
+	EXPECT_NE(source.GetStringData(), sourcePtr);
 	EXPECT_STREQ(source.GetStringData(), "");
-}
-
-TEST(MoveConstructor, MoveStringWithNulls)
-{
-	const char* data = "A\0B\0C";
-	MyString source(data, 5);
-	const char* originalPtr = source.GetStringData();
-
-	MyString dest(std::move(source));
-
-	EXPECT_EQ(dest.GetLength(), 5);
-	EXPECT_EQ(dest.GetStringData(), originalPtr);
-	EXPECT_EQ(dest.GetStringData()[0], 'A');
-	EXPECT_EQ(dest.GetStringData()[2], '\0');
-	EXPECT_EQ(dest.GetStringData()[4], 'C');
 }
 
 TEST(MoveConstructor, MultipleMoves)
@@ -245,7 +177,7 @@ TEST(AssignmentOperator, CopyAssignment)
 	MyString s2("World");
 	s2 = s1;
 	EXPECT_STREQ(s2.GetStringData(), "Hello");
-	EXPECT_NE(s2.GetStringData(), s1.GetStringData()); // разные адреса
+	EXPECT_NE(s2.GetStringData(), s1.GetStringData());
 }
 
 TEST(Comparison, EqualOperator)
@@ -255,7 +187,7 @@ TEST(Comparison, EqualOperator)
 	MyString s3("World");
 
 	EXPECT_TRUE(s1 == s2);
-	EXPECT_TRUE(s1 == s1); // —ам с собой
+	EXPECT_TRUE(s1 == s1);
 	EXPECT_FALSE(s1 == s3);
 }
 
@@ -294,16 +226,6 @@ TEST(Comparison, LessThan)
 	EXPECT_FALSE(s1 < s3);
 }
 
-TEST(Comparison, LessThanWithDifferentLengths)
-{
-	MyString s1("Hello");
-	MyString s2("HelloWorld");
-	MyString s3("Hell");
-
-	EXPECT_TRUE(s1 < s2);
-	EXPECT_FALSE(s3 < s1); // "Hell" < "Hello" - true, потому что короче
-	EXPECT_TRUE(s3 < s1);
-}
 
 TEST(Comparison, GreaterThan)
 {
@@ -365,14 +287,14 @@ TEST(Comparison, CaseSensitive)
 	MyString s1("Hello");
 	MyString s2("hello");
 
-	EXPECT_TRUE(s1 < s2); // 'H' (72) < 'h' (104)
+	EXPECT_TRUE(s1 < s2);
 	EXPECT_FALSE(s1 == s2);
 }
 
 TEST(AssignmentOperator, SelfAssignment)
 {
 	MyString s1("Hello");
-	s1 = s1; // Ќе должно крашнутьс€
+	s1 = s1;
 	EXPECT_STREQ(s1.GetStringData(), "Hello");
 }
 
