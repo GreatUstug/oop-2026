@@ -70,14 +70,14 @@ void CheckIsKoefsValid(const std::vector<double>& koefs)
 EquationRoot4 Solve4(double a, double b, double c, double d, double e)
 {
 	//EquationRoot4 roots = b == 0 && d == 0 ? ChangeMethod(a, c, e) : ;
-	EquationRoot4 roots;
 	if (b == 0 && d == 0)
 	{
-		roots = ChangeMethod(a, c, e);
+		return SolveByChangeMethod(a, c, e);
 	}
+	return SolveByFerrari(a, b, c, d, e);
 };
 
-EquationRoot4 ChangeMethod(double a, double b, double c) 
+EquationRoot4 SolveByChangeMethod(double a, double b, double c) 
 {
 	EquationRoot4 result;
 	result.numRoots = 0;
@@ -123,6 +123,25 @@ EquationRoot4 ChangeMethod(double a, double b, double c)
 
 	return result;
 }
+
+EquationRoot4 SolveByFerrari(double a, double b, double c, double d, double e)
+{
+	double b = b / a;
+	double c = c / a;
+	double d = d / a;
+	double e = e / a;
+	double a = a / a;
+	double b2 = b * b;
+	double b3 = b2 * b;
+	double b4 = b3 * b;
+	double p = c - 3 * b2 / 8;
+	double q = d - b * c / 2 + b3 / 8;
+	double r = e - b * d / 4 + b2 * c / 16 - 3 * b4 / 256;
+
+	double A_cubic = 2 * p;
+	double B_cubic = p * p - 4 * r;
+	double C_cubic = -q * q;
+};
 
 void PrintRoots(const EquationRoot4& roots) 
 {
