@@ -73,6 +73,8 @@ private:
     static bool IsLeapYear(unsigned year);
 	void UpdateDateDMY();
 
+	static constexpr int MAX_YEAR = 9999;
+	static constexpr int MIN_YEAR = 1970;
 	static constexpr int MAX_DAYS = 2932896;
 	static constexpr int MIN_DAYS = 0;
 	static constexpr int DAYS_PER_400Y = 365 * 400 + 97;

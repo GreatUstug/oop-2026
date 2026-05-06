@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 
-
+// header file зачем нужны, вспомнить и освежить память
 class MyString
 {
 public:

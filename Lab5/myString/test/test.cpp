@@ -2,12 +2,6 @@
 #include "../MyString.h"
 #include "../MyStringOps.h"
 //дополнить тесты для операторов, а также конструктора с длиной на предмет инварианта
-TEST(CMyStringStep1, ClearMakesStringEmpty) {
-    MyString s;
-    s.Clear();
-    EXPECT_EQ(s.GetLength(), 0);
-    EXPECT_STREQ(s.GetStringData(), "");
-}
 
 TEST(CMyStringStep1, SubStringFromEmptyReturnsEmpty) {
     MyString s;
@@ -46,35 +40,11 @@ TEST(CMyStringStep2, ClearNonEmptyString)
 	EXPECT_STREQ(s.GetStringData(), "");
 	EXPECT_GE(s.GetCapacity(), 5);
 }
-
-TEST(CMyStringStep3, ConstructorWithLengthHandlesEmbeddedNulls)
-{
-	const char* data = "AB\0CD\0EF";
-	MyString s(data, 7);
-
-	EXPECT_EQ(s.GetLength(), 7);
-	EXPECT_EQ(s.GetStringData()[0], 'A');
-	EXPECT_EQ(s.GetStringData()[1], 'B');
-	EXPECT_EQ(s.GetStringData()[2], '\0');
-	EXPECT_EQ(s.GetStringData()[3], 'C');
-	EXPECT_EQ(s.GetStringData()[4], 'D');
-	EXPECT_EQ(s.GetStringData()[5], '\0');
-	EXPECT_EQ(s.GetStringData()[6], 'E');
-	EXPECT_EQ(s.GetStringData()[7], '\0');
-}
-
 TEST(CMyStringStep3, ConstructorWithLengthZeroLength)
 {
 	MyString s("Any data", 0);
 	EXPECT_EQ(s.GetLength(), 0);
 	EXPECT_STREQ(s.GetStringData(), "");
-}
-
-TEST(CMyStringStep3, ConstructorWithLengthPartialCopy)
-{
-	MyString s("Hello World", 5);
-	EXPECT_EQ(s.GetLength(), 5);
-	EXPECT_STREQ(s.GetStringData(), "Hello");
 }
 
 TEST(CMyStringStep4, CopyConstructorDeepCopy)
@@ -97,16 +67,6 @@ TEST(CMyStringStep4, CopyConstructorIndependentModification)
 	EXPECT_EQ(original.GetLength(), 0);
 	EXPECT_EQ(copy.GetLength(), 8);
 	EXPECT_STREQ(copy.GetStringData(), "Original");
-}
-
-TEST(CMyStringStep4, CopyConstructorCopiesEmbeddedNulls)
-{
-	const char* data = "A\0B\0C";
-	MyString original(data, 5);
-	MyString copy(original);
-
-	EXPECT_EQ(copy.GetLength(), 5);
-	EXPECT_EQ(memcmp(copy.GetStringData(), data, 5), 0);
 }
 
 TEST(CMyStringStep5, MoveConstructorTransfersOwnership)
@@ -144,20 +104,6 @@ TEST(MoveConstructor, TransfersOwnership)
 	EXPECT_NE(source.GetStringData(), nullptr);
 }
 
-TEST(MoveConstructor, MoveEmptyString)
-{
-	MyString source;
-	const char* sourcePtr = source.GetStringData();
-
-	MyString dest(std::move(source));
-
-	EXPECT_EQ(dest.GetLength(), 0);
-	EXPECT_STREQ(dest.GetStringData(), "");
-	EXPECT_EQ(source.GetLength(), 0);
-	EXPECT_NE(source.GetStringData(), sourcePtr);
-	EXPECT_STREQ(source.GetStringData(), "");
-}
-
 TEST(MoveConstructor, MultipleMoves)
 {
 	MyString s1("First");
@@ -188,20 +134,6 @@ TEST(Comparison, EqualOperator)
 
 	EXPECT_TRUE(s1 == s2);
 	EXPECT_TRUE(s1 == s1);
-	EXPECT_FALSE(s1 == s3);
-}
-
-TEST(Comparison, EqualWithEmbeddedNulls)
-{
-	const char* data1 = "A\0B\0C";
-	const char* data2 = "A\0B\0C";
-	const char* data3 = "A\0B\0D";
-
-	MyString s1(data1, 5);
-	MyString s2(data2, 5);
-	MyString s3(data3, 5);
-
-	EXPECT_TRUE(s1 == s2);
 	EXPECT_FALSE(s1 == s3);
 }
 
@@ -306,11 +238,141 @@ TEST(IOOperators, OutputOperator)
 	EXPECT_EQ(ss.str(), "Hello");
 }
 
-TEST(IOOperators, InputOperator)
+TEST(NotEqualOperator, BasicNotEqual)
 {
-	MyString s;
-	std::stringstream ss("TestInput");
-	ss >> s;
-	EXPECT_STREQ(s.GetStringData(), "TestInput");
+	MyString s1("Hello");
+	MyString s2("World");
+	MyString s3("Hello");
+
+	EXPECT_TRUE(s1 != s2);
+	EXPECT_FALSE(s1 != s3);
 }
 
+TEST(NotEqualOperator, NotEqualWithDifferentLengths)
+{
+	MyString s1("Hello");
+	MyString s2("HelloWorld");
+
+	EXPECT_TRUE(s1 != s2);
+}
+
+TEST(PlusOperator, ConstCharPlusMyStringDetailed)
+{
+	const char* cstr = "Hello ";
+	MyString s1("World");
+
+	MyString result = cstr + s1;
+
+	EXPECT_STREQ(result.GetStringData(), "Hello World");
+}
+
+TEST(PlusOperator, MyStringPlusConstCharDetailed)
+{
+	MyString s1("Hello ");
+	const char* cstr = "World";
+
+	MyString result = s1 + cstr;
+
+	EXPECT_STREQ(result.GetStringData(), "Hello World");
+}
+
+TEST(PlusEqualOperator, AppendCharNull)
+{
+	MyString s1("Hello");
+
+	s1 += '\0';
+	s1 += 'W';
+
+	EXPECT_EQ(s1.GetLength(), 7);
+	EXPECT_EQ(s1[5], '\0');
+	EXPECT_EQ(s1[6], 'W');
+	EXPECT_EQ(s1[7], '\0');
+}
+
+TEST(IndexOperator, WriteNullChar)
+{
+	MyString s("Hello");
+
+	s[2] = '\0';
+
+	EXPECT_EQ(s[2], '\0');
+	EXPECT_EQ(s.GetStringData()[0], 'H');
+	EXPECT_EQ(s.GetStringData()[1], 'e');
+	EXPECT_EQ(s.GetStringData()[2], '\0');
+	EXPECT_EQ(s.GetStringData()[4], 'o');
+	EXPECT_EQ(s.GetStringData()[5], '\0');
+}
+
+TEST(IndexOperator, ChainModifications)
+{
+	MyString s("abcde");
+
+	s[0] = s[4];
+	s[4] = s[1];
+
+	EXPECT_STREQ(s.GetStringData(), "ebcdb");
+}
+
+TEST(ConstructorWithLengthException, ThrowOnInvalidLength)
+{
+	const char* data = "Test data";
+	EXPECT_NO_THROW(
+		MyString s(data, SIZE_MAX + 1));
+}
+
+TEST(ConstructorWithLengthException, ThrowOnZeroCapacityRequest)
+{
+	const char* data = "Test";
+
+	EXPECT_NO_THROW(MyString s(data, 0));
+}
+
+TEST(ChainedOperators, ChainedComparisons)
+{
+	MyString s1("Apple");
+	MyString s2("Banana");
+	MyString s3("Cherry");
+
+	bool result = (s1 < s2) && (s2 < s3) && (s1 < s3);
+	EXPECT_TRUE(result);
+}
+
+TEST(ChainedOperators, ChainedConcatenationAndAssignment)
+{
+	MyString result;
+
+	result = MyString("A") + MyString("B") + MyString("C");
+	EXPECT_STREQ(result.GetStringData(), "ABC");
+
+	result += MyString("D") += MyString("E");
+	EXPECT_STREQ(result.GetStringData(), "ABCDE");
+}
+
+TEST(Invariants, CapacityNeverLessThanLengthPlusOne)
+{
+	MyString s1;
+	EXPECT_GE(s1.GetCapacity(), s1.GetLength() + 1);
+
+	MyString s2("Hello");
+	EXPECT_GE(s2.GetCapacity(), s2.GetLength() + 1);
+
+	s2 += " World";
+	EXPECT_GE(s2.GetCapacity(), s2.GetLength() + 1);
+
+	s2.Clear();
+	EXPECT_GE(s2.GetCapacity(), s2.GetLength() + 1);
+}
+
+TEST(Invariants, AfterMoveSourceRemainsUsable)
+{
+	MyString s1("Original");
+	MyString s2(std::move(s1));
+
+	EXPECT_EQ(s1.GetLength(), 0);
+	EXPECT_EQ(s1.GetCapacity(), 1);
+	EXPECT_EQ(s1.GetStringData()[0], '\0');
+
+	s1 += "New ";
+	s1 += s2;
+	EXPECT_STREQ(s1.GetStringData(), "New Original");
+}

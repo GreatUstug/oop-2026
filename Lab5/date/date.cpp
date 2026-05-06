@@ -10,7 +10,7 @@ Date::Date()
 Date::Date(unsigned day, Month month, unsigned year)
 {
 	// константы
-	if (year < 1970 || 9999 < year)
+	if (year < MIN_YEAR || MAX_YEAR < year)
 	{
 		throw std::out_of_range("Year out of range");
 	}
@@ -242,17 +242,14 @@ Date& Date::operator--()
 //this изменять вместо копии
 Date Date::operator++(int)
 {
-	Date temp = *this;
-	++(temp);
-	return temp;
+	return ++(*this);
 }
 
 Date Date::operator--(int)
 {
-	Date temp = *this;
-	--(temp);
-	return temp;
+	return --(*this);
 }
+
 
 bool Date::operator==(const Date& other) const
 {

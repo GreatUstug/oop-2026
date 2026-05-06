@@ -1,6 +1,7 @@
 #include "MyString.h"
 #include <cstddef>
 #include <cstring>
+#include <stdexcept>
 
 // конструкторы/а которые именно классовые, а не абы чего. не подумайте что нейрослоп
 MyString::MyString()
@@ -23,15 +24,29 @@ MyString::MyString(const char* pString)
 };
 
 MyString::MyString(const char* pString, size_t length)
-	: m_length(length)
-	, m_capacity(length + 1)
-	, m_chars(new char[m_capacity])
 {
+	if (length > SIZE_MAX)
+	{
+		throw std::invalid_argument("The length of line must be less then " + SIZE_MAX);
+	}
+	if (!pString)
+	{
+		throw std::invalid_argument("pString is null");
+	}
+	size_t actual_length = strlen(pString);
+	if (length > actual_length)
+	{
+		throw std::invalid_argument(
+			"Requested length (" + std::to_string(length) + ") exceeds actual string length (" + std::to_string(actual_length) + ")");
+	}
 	//инвариантивность строки нужно проверять
 	if (pString && length > 0)
 	{
 		memcpy(m_chars, pString, length);
 	}
+	m_length = length;
+	m_capacity = length + 1;
+	m_chars = new char[m_capacity];
 	m_chars[length] = '\0';
 };
 
@@ -78,6 +93,7 @@ MyString::~MyString()
 
 void MyString::Clear() {
 	//стоит ли очищать остатки строки после очистки строки и уменьшать капасити
+	// очистка памяти после всего этого дела очищения
 	if (m_length > 0)
 	{
 		m_chars[0] = '\0';

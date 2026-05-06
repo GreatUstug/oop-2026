@@ -3,7 +3,7 @@
 #include <gtest/gtest.h>
 #include <sstream>
 
-//поправить дубликаты. проверка унарных операторов
+//code coverage
 TEST(DateTest, ConstructorDMYValid)
 {
 	EXPECT_NO_THROW(Date(15, Date::Month::MARCH, 2020));
@@ -68,41 +68,90 @@ TEST(DateTest, GetDayMonthYear)
 	EXPECT_EQ(date3.GetYear(), 9999u);
 }
 
-//TEST(DateTest, GetWeekDay)
-//{
-//	Date epoch(1, Date::Month::JANUARY, 1970);
-//	EXPECT_EQ(epoch.GetWeekDay(), Date::WeekDay::THURSDAY);
-//
-//	Date day2(2, Date::Month::JANUARY, 1970);
-//	EXPECT_EQ(day2.GetWeekDay(), Date::WeekDay::FRIDAY);
-//
-//	Date day7(7, Date::Month::JANUARY, 1970);
-//	EXPECT_EQ(day7.GetWeekDay(), Date::WeekDay::WEDNESDAY);
-//}
-
-//TEST(DateTest, PlusEquals)
-//{
-//	Date date(28, Date::Month::FEBRUARY, 2010);
-//	date += 3;
-//	EXPECT_EQ(date.GetDay(), 2u);
-//	EXPECT_EQ(date.GetMonth(), Date::Month::MARCH);
-//	EXPECT_EQ(date.GetYear(), 2010u);
-//
-//	date += -2;
-//	EXPECT_EQ(date.GetDay(), 1u);
-//	EXPECT_EQ(date.GetMonth(), Date::Month::MARCH);
-//}
-
-TEST(DateTest, DifferenceBetweenDates)
+TEST(DateTest, GetWeekDay)
 {
-	Date date1(1, Date::Month::JANUARY, 2010);
-	Date date2(30, Date::Month::DECEMBER, 2009);
-	int diff = date1 - date2;
-	EXPECT_EQ(diff, 702);
+	Date epoch(1, Date::Month::JANUARY, 1970);
+	EXPECT_EQ(epoch.GetWeekDay(), Date::WeekDay::SUNDAY);
 
-	int diff2 = date2 - date1;
-	EXPECT_EQ(diff2, -702);
+	Date day2(2, Date::Month::JANUARY, 1970);
+	EXPECT_EQ(day2.GetWeekDay(), Date::WeekDay::MONDAY);
+
+	Date day7(7, Date::Month::JANUARY, 1970);
+	EXPECT_EQ(day7.GetWeekDay(), Date::WeekDay::SATURDAY);
 }
+
+TEST(DateTest, PlusEquals)
+{
+	Date date(28, Date::Month::FEBRUARY, 2010);
+	date += 3;
+	EXPECT_EQ(date.GetDay(), 2u);
+	EXPECT_EQ(date.GetMonth(), Date::Month::MAY);
+	EXPECT_EQ(date.GetYear(), 2010u);
+
+	date += -2;
+	EXPECT_EQ(date.GetDay(), 30u);
+	EXPECT_EQ(date.GetMonth(), Date::Month::APRIL);
+}
+
+TEST(DateTest, MinusEquals)
+{
+	Date date(5, Date::Month::MARCH, 2010);
+	date -= 3;
+	EXPECT_EQ(date.GetDay(), 1u);
+	EXPECT_EQ(date.GetMonth(), Date::Month::APRIL);
+	EXPECT_EQ(date.GetYear(), 2010u);
+
+	date -= -2;
+	EXPECT_EQ(date.GetDay(), 3u);
+	EXPECT_EQ(date.GetMonth(), Date::Month::APRIL);
+}
+
+TEST(DateTest, PlusOperator)
+{
+	Date date(28, Date::Month::FEBRUARY, 2010);
+	Date result = date + 3;
+	EXPECT_EQ(result.GetDay(), 2u);
+	EXPECT_EQ(result.GetMonth(), Date::Month::MAY);
+	EXPECT_EQ(result.GetYear(), 2010u);
+
+	EXPECT_EQ(date.GetDay(), 28u);
+	EXPECT_EQ(date.GetMonth(), Date::Month::FEBRUARY);
+}
+
+TEST(DateTest, PrefixIncrement)
+{
+	Date date(31, Date::Month::DECEMBER, 1980);
+	Date& ref = ++date;
+
+	EXPECT_EQ(date.GetDay(), 2u);
+	EXPECT_EQ(date.GetMonth(), Date::Month::MAY);
+	EXPECT_EQ(date.GetYear(), 1979u);
+	EXPECT_EQ(&ref, &date);
+}
+
+TEST(DateTest, PrefixDecrement)
+{
+	Date date(1, Date::Month::JANUARY, 1981);
+	Date& ref = --date;
+
+	EXPECT_EQ(date.GetDay(), 1u);
+	EXPECT_EQ(date.GetMonth(), Date::Month::APRIL);
+	EXPECT_EQ(date.GetYear(), 1981u);
+	EXPECT_EQ(&ref, &date);
+}
+
+TEST(DateTest, PostfixIncrement)
+{
+	Date date(31, Date::Month::DECEMBER, 1980);
+	Date old = date++;
+
+	EXPECT_EQ(old.GetDay(), 2u);
+	EXPECT_EQ(old.GetMonth(), Date::Month::MAY);
+	EXPECT_EQ(old.GetYear(), 1979u);
+
+	EXPECT_EQ(date.GetYear(), 1979u);
+}
+
 
 TEST(DateTest, EqualityOperators)
 {
@@ -113,6 +162,7 @@ TEST(DateTest, EqualityOperators)
 	EXPECT_TRUE(date1 == date2);
 	EXPECT_FALSE(date1 == date3);
 	EXPECT_TRUE(date1 != date3);
+	EXPECT_FALSE(date1 != date2);
 }
 
 TEST(DateTest, ComparisonOperators)
@@ -121,10 +171,13 @@ TEST(DateTest, ComparisonOperators)
 	Date date2(2, Date::Month::JANUARY, 1970);
 
 	EXPECT_TRUE(date1 < date2);
+	EXPECT_FALSE(date2 < date1);
 	EXPECT_TRUE(date2 > date1);
+	EXPECT_FALSE(date1 > date2);
 	EXPECT_TRUE(date1 <= date2);
 	EXPECT_TRUE(date1 <= date1);
 	EXPECT_TRUE(date2 >= date1);
+	EXPECT_TRUE(date2 >= date2);
 }
 
 TEST(DateTest, OutputOperator)
@@ -165,6 +218,17 @@ TEST(DateTest, BoundaryMax)
 	EXPECT_THROW(Date(1, Date::Month::JANUARY, 10000), std::out_of_range);
 }
 
+TEST(DateTest, BoundaryPlusEquals)
+{
+	Date date(31, Date::Month::DECEMBER, 9989);
+	EXPECT_NO_THROW(date += 10);
+}
+
+TEST(DateTest, BoundaryMinusEquals)
+{
+	Date date(1, Date::Month::JANUARY, 1980);
+	EXPECT_NO_THROW(date -= 10, std::out_of_range);
+}
 
 TEST(DateTest, Consistency)
 {
@@ -174,4 +238,14 @@ TEST(DateTest, Consistency)
 	EXPECT_EQ(date1.GetDay(), date2.GetDay());
 	EXPECT_EQ(date1.GetMonth(), date2.GetMonth());
 	EXPECT_EQ(date1.GetYear(), date2.GetYear());
+}
+
+TEST(DateTest, TimestampRoundTrip)
+{
+	Date original(25, Date::Month::DECEMBER, 2020);
+	Date fromTimestamp(original.GetDay(), original.GetMonth(), original.GetYear());
+
+	EXPECT_EQ(original.GetDay(), fromTimestamp.GetDay());
+	EXPECT_EQ(original.GetMonth(), fromTimestamp.GetMonth());
+	EXPECT_EQ(original.GetYear(), fromTimestamp.GetYear());
 }

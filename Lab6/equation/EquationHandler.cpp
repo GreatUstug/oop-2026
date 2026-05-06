@@ -7,7 +7,7 @@
 
 struct EquationRoot4
 {
-	double numRoots;
+	int numRoots;
 	double roots[4];
 };
 
@@ -18,6 +18,9 @@ const double EXPANENT = 1e-12;
 std::vector<double> GetKoefsFromLine(const std::string& str);
 void CheckIsKoefsValid(const std::vector<double>& koefs);
 EquationRoot4 Solve4(double a, double b, double c, double d, double e);
+EquationRoot4 SolveByChangeMethod(double a, double b, double c);
+EquationRoot4 SolveByFerrari(double a, double b, double c, double d, double e);
+double SolveCubicOneReal(double a, double b, double c);
 void PrintRoots(const EquationRoot4& roots);
 
 void EquationHandler(std::istream& in, std::ostream& out) 
@@ -30,6 +33,7 @@ void EquationHandler(std::istream& in, std::ostream& out)
 		{
 			std::vector<double> koefs = GetKoefsFromLine(str);
 			EquationRoot4 roots = Solve4(koefs[0], koefs[1], koefs[2], koefs[3], koefs[4]);
+			PrintRoots(roots);
 		}
 		catch (const std::exception& error)
 		{
@@ -61,7 +65,7 @@ std::vector<double> GetKoefsFromLine(const std::string& str)
 void CheckIsKoefsValid(const std::vector<double>& koefs) 
 {
 	if (koefs.size() != NEEDED_COUNT_OF_KOEFS)
-		throw std::invalid_argument("The count of koefs to this equation must be " + NEEDED_COUNT_OF_KOEFS);
+		throw std::invalid_argument("The count of koefs to this equation must be " + std::to_string(NEEDED_COUNT_OF_KOEFS));
 	if (koefs[0] == INVALID_KOEF_OF_BISQUARE_ROOT)
 		throw std::invalid_argument("The koef of bisquare root must be not equal " + std::to_string(INVALID_KOEF_OF_BISQUARE_ROOT));
 
@@ -99,7 +103,7 @@ EquationRoot4 SolveByChangeMethod(double a, double b, double c)
 		result.roots[idx++] = sqrt(t1);
 		result.roots[idx++] = -sqrt(t1);
 	}
-	else if (fabs(t1) < 1e-12) // t1 == 0
+	else if (fabs(t1) < 1e-12)
 	{
 		result.roots[idx++] = 0;
 	}
@@ -109,7 +113,7 @@ EquationRoot4 SolveByChangeMethod(double a, double b, double c)
 		result.roots[idx++] = sqrt(t2);
 		result.roots[idx++] = -sqrt(t2);
 	}
-	else if (fabs(t2) < 1e-12) // t2 == 0
+	else if (fabs(t2) < 1e-12)
 	{
 		result.roots[idx++] = 0;
 	}
@@ -126,24 +130,99 @@ EquationRoot4 SolveByChangeMethod(double a, double b, double c)
 
 EquationRoot4 SolveByFerrari(double a, double b, double c, double d, double e)
 {
-	double b = b / a;
-	double c = c / a;
-	double d = d / a;
-	double e = e / a;
-	double a = a / a;
-	double b2 = b * b;
-	double b3 = b2 * b;
-	double b4 = b3 * b;
-	double p = c - 3 * b2 / 8;
-	double q = d - b * c / 2 + b3 / 8;
-	double r = e - b * d / 4 + b2 * c / 16 - 3 * b4 / 256;
+	double B = b / a;
+	double C = c / a;
+	double D = d / a;
+	double E = e / a;
 
-	double A_cubic = 2 * p;
-	double B_cubic = p * p - 4 * r;
-	double C_cubic = -q * q;
-};
+	double B2 = B * B;
+	double B3 = B2 * B;
+	double B4 = B3 * B;
 
-void PrintRoots(const EquationRoot4& roots) 
+	double p = C - 3 * B2 / 8;
+	double q = D - B * C / 2 + B3 / 8;
+	double r = E - B * D / 4 + B2 * C / 16 - 3 * B4 / 256;
+
+	if (fabs(q) < EXPANENT)
+	{
+		EquationRoot4 temp = SolveByChangeMethod(1, p, r);
+		EquationRoot4 result;
+		result.numRoots = temp.numRoots;
+		for (int i = 0; i < temp.numRoots; ++i)
+			result.roots[i] = temp.roots[i] - B / 4;
+		return result;
+	}
+
+	double m = SolveCubicOneReal(2 * p, p * p - 4 * r, -q * q);
+
+	if (m < -EXPANENT)
+		throw std::domain_error("No real roots (m < 0)");
+
+	m = fmax(m, 0);
+	double beta = sqrt(m);
+	double alpha = (p + m) / 2;
+	double gamma = -q / (2 * beta);
+
+	EquationRoot4 result;
+	result.numRoots = 0;
+
+	double disc1 = beta * beta - 4 * (alpha - gamma);
+	if (disc1 >= -EXPANENT)
+	{
+		disc1 = fmax(disc1, 0);
+		double sqrt_disc1 = sqrt(disc1);
+		double y1 = (beta + sqrt_disc1) / 2;
+		double y2 = (beta - sqrt_disc1) / 2;
+		result.roots[result.numRoots++] = y1 - B / 4;
+		if (disc1 > EXPANENT)
+			result.roots[result.numRoots++] = y2 - B / 4;
+	}
+
+	double disc2 = beta * beta - 4 * (alpha + gamma);
+	if (disc2 >= -EXPANENT)
+	{
+		disc2 = fmax(disc2, 0);
+		double sqrt_disc2 = sqrt(disc2);
+		double y3 = (-beta + sqrt_disc2) / 2;
+		double y4 = (-beta - sqrt_disc2) / 2;
+		result.roots[result.numRoots++] = y3 - B / 4;
+		if (disc2 > EXPANENT)
+			result.roots[result.numRoots++] = y4 - B / 4;
+	}
+
+	if (result.numRoots == 0)
+		throw std::domain_error("No real roots");
+
+	return result;
+}
+
+double SolveCubicOneReal(double a, double b, double c) 
 {
+	double p = b - a * a / 3;
+	double q = 2 * a * a * a / 27 - a * b / 3 + c;
 
+	double discriminant = q * q / 4 + p * p * p / 27;
+
+	if (discriminant >= 0)
+	{
+		double u = cbrt(-q / 2 + sqrt(discriminant)) + cbrt(-q / 2 - sqrt(discriminant));
+		return u - a / 3;
+	}
+	else
+	{
+		double phi = acos(-q / 2 / sqrt(-p * p * p / 27));
+		double u = 2 * sqrt(-p / 3) * cos(phi / 3);
+		return u - a / 3;
+	}
+}
+
+void PrintRoots(const EquationRoot4& roots)
+{
+	for (int i = 0; i < roots.numRoots; i++)
+	{
+		std::cout << roots.roots[i];
+		if (i + 1 < roots.numRoots)
+			std::cout << " ";
+	}
+	std::cout << std::endl;
 };
