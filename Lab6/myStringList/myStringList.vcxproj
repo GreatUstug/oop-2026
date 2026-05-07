@@ -123,7 +123,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="myStringList.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="StringList.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="StringList.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
