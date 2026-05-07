@@ -5,9 +5,9 @@
 
 class StringList
 {
+template <typename, typename>
+friend class BasicIterator;
 public:
-	template <typename, typename>
-	friend class BasicIterator;
 	using Iterator = BasicIterator<Node, std::string>;
 	using ConstIterator = BasicIterator<const Node, const std::string>;
 	using ReverseIterator = std::reverse_iterator<Iterator>;

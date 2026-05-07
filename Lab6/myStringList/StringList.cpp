@@ -1,4 +1,6 @@
 #include "StringList.h"
+#include <algorithm>
+#include <stdexcept>
 
 StringList::StringList()
 	: m_size(EMPTY_LIST_SIZE)
@@ -120,11 +122,37 @@ bool StringList::IsEmpty() const
 	return m_size == EMPTY_LIST_SIZE;
 }
 
-Iterator StringList::Insert(ConstIterator pos, const std::string& value) 
+StringList::Iterator StringList::Insert(ConstIterator pos, const std::string& value) 
 {
+	Node* currNode = pos.GetRawNode();
+	Node* newNode = new Node(value);
+	Node* prevNode = currNode->prev;
+
+	prevNode->next = newNode;
+	newNode->next = currNode;
+	currNode->prev = newNode;
+	newNode->prev = prevNode;
+	m_size++;
+
+	return Iterator(newNode);
 }
-Iterator StringList::Erase(ConstIterator pos) 
+StringList::Iterator StringList::Erase(ConstIterator pos) 
 {
+	if (pos == cend())
+	{
+		throw std::out_of_range("Cannot erase end() iterator");
+	}
+	Node* nodeToDelete = pos.GetRawNode();
+	Node* nextNode = nodeToDelete->next;
+	Node* prevNode = nodeToDelete->prev;
+
+	prevNode->next = nextNode;
+	nextNode->prev = prevNode;
+	delete nodeToDelete;
+	nodeToDelete = nullptr;
+	--m_size;
+
+	return Iterator(nextNode);
 }
 
 StringList::Iterator StringList::begin()
@@ -134,7 +162,7 @@ StringList::Iterator StringList::begin()
 
 StringList::Iterator StringList::end()
 {
-	return Iterator(m_sentinel->prev);
+	return Iterator(m_sentinel);
 }
 
 StringList::ConstIterator StringList::begin() const
@@ -144,7 +172,7 @@ StringList::ConstIterator StringList::begin() const
 
 StringList::ConstIterator StringList::end() const
 {
-	return ConstIterator(m_sentinel -> prev);
+	return ConstIterator(m_sentinel);
 }
 
 StringList::ConstIterator StringList::cbegin() const
@@ -154,7 +182,7 @@ StringList::ConstIterator StringList::cbegin() const
 
 StringList::ConstIterator StringList::cend() const
 {
-	return ConstIterator(m_sentinel ->prev);
+	return ConstIterator(m_sentinel );
 }
 
 StringList::ReverseIterator StringList::rbegin()
