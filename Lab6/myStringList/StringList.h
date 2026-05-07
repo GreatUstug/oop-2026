@@ -2,11 +2,10 @@
 #include <string>
 #include <iterator>
 #include "Iterator.h"
+#include "Node.h"
 
 class StringList
 {
-template <typename, typename>
-friend class BasicIterator;
 public:
 	using Iterator = BasicIterator<Node, std::string>;
 	using ConstIterator = BasicIterator<const Node, const std::string>;
@@ -29,7 +28,7 @@ public:
 
 	Iterator Insert(ConstIterator pos, const std::string& value);
 	Iterator Erase(ConstIterator pos);
-
+	//TODO: можно ли замкнуть список с помощью итераторов.
 	Iterator begin();
 	Iterator end();
 	ConstIterator begin() const;
@@ -45,19 +44,7 @@ public:
 	ConstReverseIterator crend() const;
 
 private:
-	struct Node
-	{
-		Node* next;
-		Node* prev;
-		std::string data;
 
-		explicit Node(const std::string& val = std::string())
-			: next(nullptr)
-			, prev(nullptr)
-			, data(val)
-		{
-		}
-	};
 	static constexpr size_t EMPTY_LIST_SIZE = 0;
 	size_t m_size;
 	Node* m_sentinel;

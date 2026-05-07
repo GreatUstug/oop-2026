@@ -27,7 +27,7 @@ StringList::StringList(StringList&& other) noexcept
 	other.m_size = EMPTY_LIST_SIZE;
 }
 
-StringList::StringList(const StringList& other) 
+StringList::StringList(const StringList& other)
 	: m_size(EMPTY_LIST_SIZE)
 	, m_sentinel(new Node())
 {
@@ -36,6 +36,7 @@ StringList::StringList(const StringList& other)
 	Node* curr = other.m_sentinel->next;
 	while (curr != other.m_sentinel)
 	{
+		//обеспечить защиту от утечек пам€ти
 		PushBack(curr->data);
 		curr = curr->next;
 	}
@@ -65,7 +66,7 @@ StringList& StringList::operator=(StringList&& other) noexcept
 		other.m_sentinel = new Node();
 		other.m_sentinel->next = other.m_sentinel;
 		other.m_sentinel->prev = other.m_sentinel;
-		other.m_size = 0;
+		other.m_size = EMPTY_LIST_SIZE;
 	}
 	return *this;
 }
@@ -124,7 +125,7 @@ bool StringList::IsEmpty() const
 
 StringList::Iterator StringList::Insert(ConstIterator pos, const std::string& value) 
 {
-	Node* currNode = pos.GetRawNode();
+	Node* currNode = const_cast<Node*>(pos.GetRawNode());
 	Node* newNode = new Node(value);
 	Node* prevNode = currNode->prev;
 
@@ -142,7 +143,7 @@ StringList::Iterator StringList::Erase(ConstIterator pos)
 	{
 		throw std::out_of_range("Cannot erase end() iterator");
 	}
-	Node* nodeToDelete = pos.GetRawNode();
+	Node* nodeToDelete = const_cast<Node*>(pos.GetRawNode());
 	Node* nextNode = nodeToDelete->next;
 	Node* prevNode = nodeToDelete->prev;
 
@@ -154,6 +155,7 @@ StringList::Iterator StringList::Erase(ConstIterator pos)
 
 	return Iterator(nextNode);
 }
+//как реализовать проверку на бед_аллок. ¬ыбрать стратегию аллоцировани€ пам€ти
 
 StringList::Iterator StringList::begin()
 {
@@ -182,7 +184,7 @@ StringList::ConstIterator StringList::cbegin() const
 
 StringList::ConstIterator StringList::cend() const
 {
-	return ConstIterator(m_sentinel );
+	return ConstIterator(m_sentinel);
 }
 
 StringList::ReverseIterator StringList::rbegin()

@@ -1,10 +1,7 @@
-// test.cpp
-#include "../StringList.h"
 #include <algorithm>
 #include <gtest/gtest.h>
 #include <vector>
-
-// ========== Тесты конструкторов ==========
+#include "../StringList.h"
 
 TEST(StringListTest, DefaultConstructor)
 {
@@ -23,9 +20,8 @@ TEST(StringListTest, CopyConstructor)
 	StringList list2(list1);
 
 	EXPECT_EQ(list2.GetSize(), 3);
-	EXPECT_EQ(list1.GetSize(), 3); // оригинал не изменился
+	EXPECT_EQ(list1.GetSize(), 3);
 
-	// Проверка содержимого
 	auto it = list2.begin();
 	EXPECT_EQ(*it, "A");
 	++it;
@@ -53,17 +49,14 @@ TEST(StringListTest, MoveConstructor)
 	StringList list2(std::move(list1));
 
 	EXPECT_EQ(list2.GetSize(), oldSize);
-	EXPECT_TRUE(list1.IsEmpty()); // перемещённый объект пуст
+	EXPECT_TRUE(list1.IsEmpty());
 	EXPECT_EQ(list1.GetSize(), 0);
 
-	// Проверка содержимого list2
 	auto it = list2.begin();
 	EXPECT_EQ(*it, "X");
 	++it;
 	EXPECT_EQ(*it, "Y");
 }
-
-// ========== Тесты операторов присваивания ==========
 
 TEST(StringListTest, CopyAssignment)
 {
@@ -91,7 +84,7 @@ TEST(StringListTest, CopyAssignmentSelfAssignment)
 	list.PushBack("A");
 	list.PushBack("B");
 
-	list = list; // присваивание самому себе
+	list = list;
 
 	EXPECT_EQ(list.GetSize(), 2);
 	auto it = list.begin();
@@ -119,8 +112,6 @@ TEST(StringListTest, MoveAssignment)
 	++it;
 	EXPECT_EQ(*it, "M2");
 }
-
-// ========== Тесты PushBack / PushFront ==========
 
 TEST(StringListTest, PushBack)
 {
@@ -169,8 +160,6 @@ TEST(StringListTest, PushBackAndPushFrontCombined)
 	EXPECT_EQ(*it, "C");
 }
 
-// ========== Тесты Clear ==========
-
 TEST(StringListTest, Clear)
 {
 	StringList list;
@@ -184,7 +173,6 @@ TEST(StringListTest, Clear)
 	EXPECT_TRUE(list.IsEmpty());
 	EXPECT_EQ(list.GetSize(), 0);
 
-	// После очистки можно снова добавлять
 	list.PushBack("new");
 	EXPECT_EQ(list.GetSize(), 1);
 	EXPECT_EQ(*list.begin(), "new");
@@ -196,8 +184,6 @@ TEST(StringListTest, ClearEmptyList)
 	list.Clear(); // не должно упасть
 	EXPECT_TRUE(list.IsEmpty());
 }
-
-// ========== Тесты Insert ==========
 
 TEST(StringListTest, InsertAtBeginning)
 {
@@ -273,12 +259,10 @@ TEST(StringListTest, InsertReturnsIteratorToInsertedElement)
 
 	EXPECT_EQ(*inserted, "B");
 
-	// Проверка, что итератор можно использовать
 	++inserted;
 	EXPECT_EQ(*inserted, "C");
 }
 
-// ========== Тесты Erase ==========
 
 TEST(StringListTest, EraseFirst)
 {
@@ -306,7 +290,7 @@ TEST(StringListTest, EraseMiddle)
 	list.PushBack("D");
 
 	auto it = list.begin();
-	++it; // указывает на "B"
+	++it;
 	list.Erase(it);
 
 	EXPECT_EQ(list.GetSize(), 3);
@@ -324,7 +308,7 @@ TEST(StringListTest, EraseLast)
 	list.PushBack("C");
 
 	auto it = list.end();
-	--it; // указывает на "C"
+	--it;
 	list.Erase(it);
 
 	EXPECT_EQ(list.GetSize(), 2);
@@ -343,7 +327,7 @@ TEST(StringListTest, EraseReturnsIteratorToNextElement)
 	list.PushBack("C");
 
 	auto it = list.begin();
-	++it; // указывает на "B"
+	++it;
 	auto next = list.Erase(it);
 
 	EXPECT_EQ(*next, "C");
@@ -362,8 +346,6 @@ TEST(StringListTest, EraseThrowsOnEmptyList)
 	StringList list;
 	EXPECT_THROW(list.Erase(list.cbegin()), std::out_of_range);
 }
-
-// ========== Тесты итераторов ==========
 
 TEST(StringListTest, BeginEndIteration)
 {
@@ -458,8 +440,6 @@ TEST(StringListTest, ConstReverseIterators)
 	EXPECT_EQ(actual, expected);
 }
 
-// ========== Тесты STL алгоритмов ==========
-
 TEST(StringListTest, StdFind)
 {
 	StringList list;
@@ -504,12 +484,11 @@ TEST(StringListTest, StdCopy)
 	EXPECT_EQ(vec, expected);
 }
 
-// ========== Тест на отсутствие рекурсии в Clear ==========
 
 TEST(StringListTest, ClearLargeListNoStackOverflow)
 {
 	StringList list;
-	const int N = 100000; // 100 тысяч элементов
+	const int N = 100000;
 
 	for (int i = 0; i < N; ++i)
 	{
@@ -518,12 +497,9 @@ TEST(StringListTest, ClearLargeListNoStackOverflow)
 
 	EXPECT_EQ(list.GetSize(), N);
 
-	// Очистка не должна вызвать переполнение стека (нет рекурсии)
 	list.Clear();
 	EXPECT_TRUE(list.IsEmpty());
 }
-
-// ========== Тест на строгую гарантию исключений ==========
 
 TEST(StringListTest, InsertStrongExceptionGuarantee)
 {
@@ -531,11 +507,6 @@ TEST(StringListTest, InsertStrongExceptionGuarantee)
 	list.PushBack("A");
 	list.PushBack("B");
 
-	// Здесь сложно вызвать bad_alloc, но проверим, что при исключении
-	// список остаётся в исходном состоянии
-	// Для реального теста нужно было бы переопределить new, но это сложно
-
-	// Просто проверяем, что Insert работает корректно при нормальных условиях
 	auto it = list.begin();
 	++it;
 	list.Insert(it, "X");
@@ -543,10 +514,10 @@ TEST(StringListTest, InsertStrongExceptionGuarantee)
 	EXPECT_EQ(list.GetSize(), 3);
 }
 
-// ========== Main функция для запуска тестов ==========
-
 int main(int argc, char** argv)
 {
 	::testing::InitGoogleTest(&argc, argv);
 	return RUN_ALL_TESTS();
 }
+
+//TODO: проверка на висячий итератор. проверка на значение строк после копирования и перемещения.

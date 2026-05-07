@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <iterator>
+#include "Node.h"
 
 template <typename NodeType, typename ValueType>
 class BasicIterator
