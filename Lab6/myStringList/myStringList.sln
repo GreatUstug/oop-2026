@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.37216.2 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "myStringList", "myStringList.vcxproj", "{70EFCBE9-98F3-4725-B339-98E2EF201675}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "test", "test\test.vcxproj", "{648E2100-D191-47A4-9BF3-F291752772AC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -21,6 +23,14 @@ Global
 		{70EFCBE9-98F3-4725-B339-98E2EF201675}.Release|x64.Build.0 = Release|x64
 		{70EFCBE9-98F3-4725-B339-98E2EF201675}.Release|x86.ActiveCfg = Release|Win32
 		{70EFCBE9-98F3-4725-B339-98E2EF201675}.Release|x86.Build.0 = Release|Win32
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Debug|x64.ActiveCfg = Debug|x64
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Debug|x64.Build.0 = Debug|x64
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Debug|x86.ActiveCfg = Debug|Win32
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Debug|x86.Build.0 = Debug|Win32
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Release|x64.ActiveCfg = Release|x64
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Release|x64.Build.0 = Release|x64
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Release|x86.ActiveCfg = Release|Win32
+		{648E2100-D191-47A4-9BF3-F291752772AC}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
