@@ -1,6 +1,7 @@
 #include "StringList.h"
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 
 StringList::StringList()
 	: m_size(EMPTY_LIST_SIZE)
@@ -34,11 +35,21 @@ StringList::StringList(const StringList& other)
 	m_sentinel->prev = m_sentinel;
 	m_sentinel->next = m_sentinel;
 	Node* curr = other.m_sentinel->next;
-	while (curr != other.m_sentinel)
+	try
 	{
-		//обеспечить защиту от утечек пам€ти
-		PushBack(curr->data);
-		curr = curr->next;
+		while (curr != other.m_sentinel)
+		{
+			//TODO: обеспечить защиту от утечек пам€ти
+			PushBack(curr->data);
+			curr = curr->next;
+		}
+	}
+	catch (const std::bad_alloc&)
+	{
+		Clear();
+		delete m_sentinel;
+		m_sentinel = nullptr;
+		throw;
 	}
 }
 
@@ -89,15 +100,22 @@ void StringList::Clear()
 
 void StringList::PushBack(const std::string& data) 
 {
-	Node* newNode = new Node(data);
-	Node* oldLastNode = m_sentinel->prev;
+	try
+	{
+		Node* newNode = new Node(data);
+		Node* oldLastNode = m_sentinel->prev;
 
-	oldLastNode->next = newNode;
-	newNode->prev = oldLastNode;
-	newNode->next = m_sentinel;
-	m_sentinel->prev = newNode;
+		oldLastNode->next = newNode;
+		newNode->prev = oldLastNode;
+		newNode->next = m_sentinel;
+		m_sentinel->prev = newNode;
 
-	m_size++;
+		m_size++;
+	}
+	catch (const std::bad_alloc&)
+	{
+		throw std::bad_alloc();
+	}
 }
 
 void StringList::PushFront(const std::string& data) 
@@ -155,7 +173,7 @@ StringList::Iterator StringList::Erase(ConstIterator pos)
 
 	return Iterator(nextNode);
 }
-//как реализовать проверку на бед_аллок. ¬ыбрать стратегию аллоцировани€ пам€ти
+//TODO: как реализовать проверку на бед_аллок. ¬ыбрать стратегию аллоцировани€ пам€ти
 
 StringList::Iterator StringList::begin()
 {

@@ -210,7 +210,7 @@ TEST(StringListTest, InsertAtMiddle)
 	list.PushBack("D");
 
 	auto it = list.begin();
-	++it; // указывает на "C"
+	++it;
 	list.Insert(it, "B");
 
 	EXPECT_EQ(list.GetSize(), 4);
@@ -512,6 +512,15 @@ TEST(StringListTest, InsertStrongExceptionGuarantee)
 	list.Insert(it, "X");
 
 	EXPECT_EQ(list.GetSize(), 3);
+}
+
+TEST(StringListTest, TestUBByIterator) 
+{
+	StringList list;
+	list.PushBack("A");
+	auto it = list.begin();
+	list.Erase(it);
+	EXPECT_DEATH({ std::string str = *it; }, ".*");
 }
 
 int main(int argc, char** argv)
