@@ -100,8 +100,6 @@ void StringList::Clear()
 
 void StringList::PushBack(const std::string& data) 
 {
-	try
-	{
 		Node* newNode = new Node(data);
 		Node* oldLastNode = m_sentinel->prev;
 
@@ -111,11 +109,6 @@ void StringList::PushBack(const std::string& data)
 		m_sentinel->prev = newNode;
 
 		m_size++;
-	}
-	catch (const std::bad_alloc&)
-	{
-		throw std::bad_alloc();
-	}
 }
 
 void StringList::PushFront(const std::string& data) 

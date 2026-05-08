@@ -32,11 +32,6 @@ public:
 
 	reference operator*() const 
 	{ 
-		if (m_node == nullptr)
-		{
-			volatile int* p = nullptr;
-			*p = 0;
-		}
 		return m_node->data; 
 	}
 	pointer operator->() const { return &(m_node->data); }
