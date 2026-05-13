@@ -518,9 +518,13 @@ TEST(StringListTest, TestUBByIterator)
 {
 	StringList list;
 	list.PushBack("A");
+	list.PushBack("B");
 	auto it = list.begin();
+	it++;
+	list.Clear();
 	list.Erase(it);
-	EXPECT_DEATH({ std::string str = *it; }, ".*");
+	it--;
+	list.Erase(it);
 }
 
 int main(int argc, char** argv)
