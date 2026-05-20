@@ -74,16 +74,12 @@ void CheckIsKoefsValid(const std::vector<double>& koefs)
 	if (koefs[0] == INVALID_KOEF_OF_BISQUARE_ROOT)
 		throw std::invalid_argument("The koef of bisquare root must be not equal "
 			+ std::to_string(INVALID_KOEF_OF_BISQUARE_ROOT));
-	for (double k : koefs)
-	{
-		if (std::isnan(k) || std::isinf(k))
-			throw std::invalid_argument("Every coeffient can't be NaN or inf double");
-	}
 };
 
 EquationRoot4 Solve4(double a, double b, double c, double d, double e)
 {
-
+	//TODO: убрать излишний вызов функции через функцию
+	//if 
 	return SolveByFerrari(a, b, c, d, e);
 };
 
@@ -198,14 +194,12 @@ EquationRoot4 SolveByFerrari(double a, double b, double c, double d, double e)
 	double temp_roots[2];
 	int num_roots;
 
-	// Первое квадратное уравнение: y^2 + beta*y + (alpha + gamma) = 0
 	num_roots = SolveQuadratic(1, beta, alpha + gamma, temp_roots);
 	for (int i = 0; i < num_roots; i++)
 	{
 		result.roots[result.numRoots++] = temp_roots[i] - B / 4;
 	}
 
-	// Второе квадратное уравнение: y^2 - beta*y + (alpha - gamma) = 0
 	num_roots = SolveQuadratic(1, -beta, alpha - gamma, temp_roots);
 	for (int i = 0; i < num_roots; i++)
 	{
@@ -246,6 +240,8 @@ double SolveCubicOneReal(double a, double b, double c)
 void PrintRoots(std::ostream& out, const EquationRoot4& result)
 {
 	EquationRoot4 sortedResult = SortResult(result);
+	//EquationRoot4 sortedResult = result;
+	//std::sort(sortedResult.roots, sortedResult.roots + sortedResult.numRoots);
 	for (int i = 0; i < sortedResult.numRoots; i++)
 	{
 		out << sortedResult.roots[i];
@@ -264,7 +260,7 @@ EquationRoot4 SortResult(const EquationRoot4& result)
 		bool isDuplicate = false;
 		for (int j = 0; j < uniqueCount; j++)
 		{
-			if (fabs(result.roots[i] - result.roots[j]) < EPSILON)
+			if (abs(result.roots[i] - result.roots[j]) < EPSILON)
 			{
 				isDuplicate = true;
 				break;

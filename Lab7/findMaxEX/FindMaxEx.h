@@ -2,6 +2,7 @@
 #include <vector>
 
 template <typename T, typename Less>
+//TODO: что такое концепт. и проверка на то, что возвращаемый тип должен быть бул
 bool FindMaxEx(std::vector<T> const& arr, T& maxValue, Less const& less)
 {
 	if (arr.empty())

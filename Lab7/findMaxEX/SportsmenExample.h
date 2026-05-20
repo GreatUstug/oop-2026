@@ -12,9 +12,9 @@ struct Athlete
 
 struct CompareByHeight
 {
-	bool operator()(Athlete const& a, Athlete const& b) const
+	int operator()(Athlete const& a, Athlete const& b) const
 	{
-		return a.height < b.height;
+		return 10;
 	}
 };
 
