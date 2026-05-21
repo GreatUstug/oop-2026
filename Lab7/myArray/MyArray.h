@@ -1,10 +1,12 @@
 #pragma once
+#include <stdexcept>
+#include <iterator>
+#include <algorithm>
 
 template <typename T>
 class MyArray
 {
 public:
-
 	MyArray()
 		: m_data(nullptr)
 		, m_size(0)
@@ -19,13 +21,21 @@ public:
 	{
 		if (other.m_size > 0)
 		{
-			m_data = new T[other.m_size];
-			m_capacity = m_capacity;
-			for (size_t i = 0; i = other.m_size; i++)
+			try
 			{
-				m_data[i] = other.m.data[i];
+				m_data = new T[other.m_size];
+				m_capacity = other.m_capacity;
+				for (size_t i = 0; i < other.m_size; i++)
+				{
+					m_data[i] = other.m_data[i];
+				}
+				m_size = other.m_size;
 			}
-			m_size = other.m_size;
+			catch (const std::bad_alloc&)
+			{
+				Clear();
+				throw std::bad_alloc(/*"bad alloc. the memory is full"*/);
+			}
 		}
 	}
 
@@ -60,14 +70,14 @@ public:
 
 	T& operator[](size_t index) 
 	{
-		if (index >= m_size)
+		if ( index < 0 || index >= m_size)
 		{
 			throw std::out_of_range("the index out of range");
 		}
 		return m_data[index];
 	}
 
-	const T& operator[](size_t index)
+	const T& operator[](size_t index) const
 	{
 		if (index >= m_size)
 		{
@@ -97,9 +107,9 @@ public:
 
 	void PushBack(const T& value) 
 	{
-		if (m_size == m_capacity)
+		if (m_size >= m_capacity)
 		{
-			size_t newCapacity = m_capacity == 0 ? 8 : m_capacity * 2;
+			size_t newCapacity = m_capacity == 0 ? 1 : m_capacity * 2;
 			Reserve(newCapacity);
 		}
 		new( &m_data[m_size]) T(value);
@@ -118,7 +128,7 @@ public:
 			};
 			for (size_t i = m_size; i < newSize; i++)
 			{
-				m_data[i] = new (&m_data[i]) T();
+				new (&m_data[i]) T();
 			}
 			m_size = newSize;
 		}
@@ -128,6 +138,26 @@ public:
 		}
 	}
 
+	using iterator = T*;
+	using const_iterator = const T*;
+	using reverse_iterator = std::reverse_iterator<iterator>;
+	using const_reverse_iterator = std::reverse_iterator<const_iterator>;
+
+	iterator begin() { return m_data; }
+	const_iterator begin() const { return m_data; }
+	const_iterator cbegin() const { return m_data; }
+
+	iterator end() { return m_data + m_size; }
+	const_iterator end() const { return m_data + m_size; }
+	const_iterator cend() const { return m_data + m_size; }
+
+	reverse_iterator rbegin() { return reverse_iterator(end()); }
+	const_reverse_iterator rbegin() const { return const_reverse_iterator(end()); }
+	const_reverse_iterator crbegin() const { return const_reverse_iterator(cend()); }
+
+	reverse_iterator rend() { return reverse_iterator(begin()); }
+	const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
+	const_reverse_iterator crend() const { return const_reverse_iterator(cbegin()); }
 
 private:
 
