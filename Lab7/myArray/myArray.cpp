@@ -2,6 +2,7 @@
 //
 
 #include <iostream>
+#include "MyArray.h"
 
 int main()
 {
