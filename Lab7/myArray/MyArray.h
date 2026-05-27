@@ -143,7 +143,7 @@ public:
 	}
 
 	template<typename U>
-	requires std::is_convertible<U, T>;
+	requires std::is_convertible_v<U, T>
 	MyArray& operator=(const MyArray<U>& other) 
 	{
 		MyArray temp;

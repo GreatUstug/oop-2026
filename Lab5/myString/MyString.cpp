@@ -216,14 +216,4 @@ MyString& MyString::operator+=(char ch)
 	return *this;
 };
 
-char& MyString::operator[](size_t index) 
-{
-	return m_chars[index];
-};
-
-const char& MyString::operator[](size_t index) const 
-{
-	return m_chars[index];
-};
-
 

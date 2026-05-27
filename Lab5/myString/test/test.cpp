@@ -376,3 +376,132 @@ TEST(Invariants, AfterMoveSourceRemainsUsable)
 	s1 += s2;
 	EXPECT_STREQ(s1.GetStringData(), "New Original");
 }
+
+TEST(Iterators, NonConstForwardIteration)
+{
+	MyString s("Hello");
+	std::string result;
+	for (MyString::iterator it = s.begin(); it != s.end(); ++it)
+	{
+		result += *it;
+	}
+	EXPECT_EQ(result, "Hello");
+}
+
+TEST(Iterators, ConstForwardIteration)
+{
+	const MyString s("World");
+	std::string result;
+	for (MyString::const_iterator it = s.begin(); it != s.end(); ++it)
+	{
+		result += *it;
+	}
+	EXPECT_EQ(result, "World");
+}
+
+TEST(Iterators, IteratorDifference)
+{
+	MyString s("ABCDE");
+	MyString::iterator first = s.begin();
+	MyString::iterator last = s.end();
+	ptrdiff_t diff = last - first;
+	EXPECT_EQ(diff, 5);
+}
+
+TEST(Iterators, IteratorPlusNumber)
+{
+	MyString s("ABCDE");
+	MyString::iterator it = s.begin();
+	MyString::iterator it2 = it + 3;
+	EXPECT_EQ(*it2, 'D');
+}
+
+TEST(Iterators, NumberPlusIterator)
+{
+	MyString s("ABCDE");
+	MyString::iterator it = s.begin();
+	MyString::iterator it2 = 2 + it;
+	EXPECT_EQ(*it2, 'C');
+}
+
+TEST(Iterators, IteratorIndexOperator)
+{
+	MyString s("Hello");
+	MyString::iterator it = s.begin();
+	EXPECT_EQ(it[1], 'e');
+
+	it[1] = 'a';
+	EXPECT_STREQ(s.GetStringData(), "Hallo");
+}
+
+TEST(Iterators, ConstIteratorIndexOperator)
+{
+	const MyString s("Hello");
+	MyString::const_iterator it = s.cbegin();
+	EXPECT_EQ(it[1], 'e');
+}
+
+TEST(Iterators, ReverseIteration)
+{
+	MyString s("ABC");
+	std::string result;
+	for (MyString::reverse_iterator it = s.rbegin(); it != s.rend(); ++it)
+	{
+		result += *it;
+	}
+	EXPECT_EQ(result, "CBA");
+}
+
+TEST(Iterators, ConstReverseIteration)
+{
+	const MyString s("XYZ");
+	std::string result;
+	for (MyString::const_reverse_iterator it = s.rbegin(); it != s.rend(); ++it)
+	{
+		result += *it;
+	}
+	EXPECT_EQ(result, "ZYX");
+}
+
+TEST(Iterators, BoundsCheckAsserts)
+{
+	MyString s("Hi");
+	EXPECT_DEATH({ char c = s[2]; }, ".*");
+	EXPECT_DEATH({ s[2] = 'x'; }, ".*");
+}
+
+TEST(Iterators, RangeBasedForLoop)
+{
+	MyString s("Test");
+	std::string result;
+	for (char c : s)
+	{
+		result += c;
+	}
+	EXPECT_EQ(result, "Test");
+}
+
+TEST(Iterators, ConstRangeBasedForLoop)
+{
+	const MyString s("Const");
+	std::string result;
+	for (char c : s)
+	{
+		result += c;
+	}
+	EXPECT_EQ(result, "Const");
+}
+
+TEST(Iterators, STLAlgorithmCompatibility)
+{
+	MyString s("dcba");
+	std::sort(s.begin(), s.end());
+	EXPECT_STREQ(s.GetStringData(), "abcd");
+
+	std::reverse(s.begin(), s.end());
+	EXPECT_STREQ(s.GetStringData(), "dcba");
+
+	auto found = std::find(s.begin(), s.end(), 'c');
+	EXPECT_NE(found, s.end());
+	EXPECT_EQ(*found, 'c');
+}
