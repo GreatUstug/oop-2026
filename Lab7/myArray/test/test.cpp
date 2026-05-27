@@ -95,7 +95,10 @@ TEST(MyArrayTest, ResizeToSmallerSizeTruncates)
 	arr.PushBack(10);
 	arr.PushBack(20);
 	arr.PushBack(30);
-	EXPECT_THROW(arr.Resize(2);, std::logic_error);
+	arr.Resize(2);
+	EXPECT_EQ(arr.GetSize(), 2);
+	EXPECT_EQ(arr[0], 10);
+	EXPECT_EQ(arr[1], 20);
 }
 
 TEST(MyArrayTest, ResizeToSameSizeDoesNothing)

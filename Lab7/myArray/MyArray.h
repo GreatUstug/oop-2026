@@ -21,21 +21,18 @@ public:
 	{
 		if (other.m_size > 0)
 		{
-			try
+			
+			//TODO: очищение памяти, потому что чисто клир, что не освобождает саму память
+			//изменили на идиому копи энд свап
+			MyArray temp;
+			temp.m_data = new T[other.m_size];
+			temp.m_capacity = other.m_size;
+			for (size_t i = 0; i < other.m_size; i++)
 			{
-				m_data = new T[other.m_size];
-				m_capacity = other.m_capacity;
-				for (size_t i = 0; i < other.m_size; i++)
-				{
-					m_data[i] = other.m_data[i];
-				}
-				m_size = other.m_size;
+				temp.m_data[i] = other.m_data[i];
 			}
-			catch (const std::bad_alloc&)
-			{
-				Clear();
-				throw std::bad_alloc(/*"bad alloc. the memory is full"*/);
-			}
+			temp.m_size = other.m_size;
+			Swap(temp);
 		}
 	}
 
@@ -53,7 +50,7 @@ public:
 		}
 		return *this;
 	}
-
+	//TODO: очищение данных исходных для перемещаемого кода
 	MyArray& operator=(MyArray&& other) noexcept 
 	{
 		if (this != &other)
@@ -79,7 +76,7 @@ public:
 
 	const T& operator[](size_t index) const
 	{
-		if (index >= m_size)
+		if ( index < 0 ||index >= m_size)
 		{
 			throw std::out_of_range("the index out of range");
 		}
@@ -130,12 +127,16 @@ public:
 			{
 				new (&m_data[i]) T();
 			}
-			m_size = newSize;
 		}
 		else
 		{
-			throw std::logic_error("the data lost is possible. operation rejected");
+			//TODO: чтобы работало ресайз при меньшем размере ++
+			for (size_t i = newSize; i < m_size; i++)
+			{
+				m_data[i].~T();
+			}
 		}
+		m_size = newSize;
 	}
 
 	using iterator = T*;
@@ -161,16 +162,28 @@ public:
 
 private:
 
-	void Reserve(size_t newCapacity) 
+	void Reserve(size_t newCapacity)
 	{
-		T* newData = new T[newCapacity];
-		for (size_t i = 0; i < m_size; i++)
+		// что будет если конструктор будет вызывать исключение
+		T* newData = nullptr;
+		if (newCapacity <= m_capacity) return;
+		try
 		{
-			newData[i] = std::move(m_data[i]);
+			T* newData = new T[newCapacity];
+			for (size_t i = 0; i < m_size; i++)
+			{
+				newData[i] = std::move(m_data[i]);
+			}
+			delete[] m_data;
+			m_data = newData;
+			m_capacity = newCapacity;
 		}
-		delete[] m_data;
-		m_data = newData;
-		m_capacity = newCapacity;
+		catch (...)
+		{
+			delete[] newData;
+			throw;
+		}
+
 	}
 
 	void Swap(MyArray& other) noexcept
