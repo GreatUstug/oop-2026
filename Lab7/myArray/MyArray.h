@@ -2,8 +2,11 @@
 #include <stdexcept>
 #include <iterator>
 #include <algorithm>
+#include <concepts>
 
 template <typename T>
+concept ArrayCompatable = std::semiregular<T>;
+template <ArrayCompatable T>
 class MyArray
 {
 public:
@@ -139,6 +142,20 @@ public:
 		m_size = newSize;
 	}
 
+	template<typename U>
+	requires std::is_convertible<U, T>;
+	MyArray& operator=(const MyArray<U>& other) 
+	{
+		MyArray temp;
+		temp.Reserve(other.GetSize());
+		for (size_t i = 0; i < other.GetSize(); i++)
+		{
+			temp.PushBack(static_cast<T>(other[i]));
+		}
+		Swap(temp);
+		return *this;
+	}
+
 	using iterator = T*;
 	using const_iterator = const T*;
 	using reverse_iterator = std::reverse_iterator<iterator>;
@@ -169,7 +186,7 @@ private:
 		if (newCapacity <= m_capacity) return;
 		try
 		{
-			T* newData = new T[newCapacity];
+			newData = new T[newCapacity];
 			for (size_t i = 0; i < m_size; i++)
 			{
 				newData[i] = std::move(m_data[i]);
